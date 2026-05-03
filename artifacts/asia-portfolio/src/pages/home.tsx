@@ -141,11 +141,11 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState('');
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
-  /* ── Carousel state ── */
-  const carouselRef = useRef<HTMLDivElement>(null);
+  /* ── Flip carousel state ── */
   const [slideIndex, setSlideIndex] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [displayIdx, setDisplayIdx] = useState(0);
+  const [animClass, setAnimClass] = useState('');
+  const [flipping, setFlipping] = useState(false);
 
   const openModal = (project: Project) => setModalProject(project);
   const closeModal = useCallback(() => setModalProject(null), []);
@@ -370,48 +370,27 @@ export default function Home() {
 
   const TOTAL = bestWorkProjects.length;
 
-  /* Carousel navigation */
+  /* Carousel navigation — book page-flip */
   const goTo = useCallback((idx: number) => {
-    const track = carouselRef.current;
-    if (!track) return;
+    if (flipping) return;
     const clamped = Math.max(0, Math.min(TOTAL - 1, idx));
-    // Measure first card width dynamically so it works across all breakpoints
-    const firstCard = track.children[0] as HTMLElement | undefined;
-    if (!firstCard) return;
-    const cardWidth = firstCard.getBoundingClientRect().width;
-    const gap = 24; // matches gap-6 in CSS
-    track.scrollTo({ left: clamped * (cardWidth + gap), behavior: 'smooth' });
-    setSlideIndex(clamped);
-  }, [TOTAL]);
+    if (clamped === displayIdx) return;
+    const dir = clamped > displayIdx ? 'left' : 'right';
+    setFlipping(true);
+    setAnimClass(dir === 'left' ? 'flip-out-left' : 'flip-out-right');
+    setTimeout(() => {
+      setDisplayIdx(clamped);
+      setSlideIndex(clamped);
+      setAnimClass(dir === 'left' ? 'flip-in-right' : 'flip-in-left');
+    }, 310);
+    setTimeout(() => {
+      setAnimClass('');
+      setFlipping(false);
+    }, 660);
+  }, [flipping, displayIdx, TOTAL]);
 
   const prevSlide = () => goTo(slideIndex - 1);
   const nextSlide = () => goTo(slideIndex + 1);
-
-  /* Sync dots + arrow visibility to scroll position */
-  useEffect(() => {
-    const track = carouselRef.current;
-    if (!track) return;
-    const sync = () => {
-      const firstCard = track.children[0] as HTMLElement | undefined;
-      const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 1;
-      const gap = 24;
-      const stride = cardWidth + gap;
-      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
-      const atStart = track.scrollLeft <= 4;
-      // When fully scrolled to the end, report the last card so counter shows "12 of 12"
-      const idx = atEnd ? TOTAL - 1 : (stride > 1 ? Math.round(track.scrollLeft / stride) : 0);
-      setSlideIndex(Math.max(0, Math.min(TOTAL - 1, idx)));
-      setCanScrollLeft(!atStart);
-      setCanScrollRight(!atEnd);
-    };
-    sync();
-    track.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    return () => {
-      track.removeEventListener('scroll', sync);
-      window.removeEventListener('resize', sync);
-    };
-  }, [TOTAL]);
 
   const allWorkProjects = [
     'Lead Generation Automation System',
@@ -534,11 +513,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Best Work (Carousel) ── */}
+      {/* ── Best Work (Page Flip) ── */}
       <section id="best-work" className="px-6 py-24">
         <div ref={bestWorkReveal.ref} className={`reveal mx-auto max-w-7xl ${bestWorkReveal.visible ? 'visible' : ''}`}>
 
-          {/* Header row */}
+          {/* Header */}
           <div className="mb-10 flex items-end justify-between gap-6">
             <div>
               <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
@@ -547,93 +526,101 @@ export default function Home() {
             <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
 
-          {/* Carousel wrapper — arrows float over this */}
-          <div className="relative">
-            {/* Left arrow */}
-            <button
-              onClick={prevSlide}
-              aria-label="Previous"
-              className="absolute -left-5 top-1/2 z-10 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-neutral-900/90 text-white shadow-[0_4px_24px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95"
-              style={{ opacity: canScrollLeft ? 1 : 0, pointerEvents: canScrollLeft ? 'auto' : 'none' }}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
+          {/* Flip stage */}
+          <div style={{ perspective: '1400px' }}>
+            <div className={`flip-card overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-[0_30px_80px_rgba(0,0,0,0.4)] lg:grid lg:grid-cols-2 ${animClass}`}>
 
-            {/* Right arrow */}
-            <button
-              onClick={nextSlide}
-              aria-label="Next"
-              className="absolute -right-5 top-1/2 z-10 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-neutral-900/90 text-white shadow-[0_4px_24px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95"
-              style={{ opacity: canScrollRight ? 1 : 0, pointerEvents: canScrollRight ? 'auto' : 'none' }}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
-
-            {/* Left edge fade hint */}
-            <div
-              className="pointer-events-none absolute left-0 top-0 z-[5] h-full w-16 rounded-l-[2rem] transition-opacity duration-300"
-              style={{ background: 'linear-gradient(to right, rgba(10,10,10,0.7), transparent)', opacity: canScrollLeft ? 1 : 0 }}
-            />
-            {/* Right edge fade hint */}
-            <div
-              className="pointer-events-none absolute right-0 top-0 z-[5] h-full w-16 rounded-r-[2rem] transition-opacity duration-300"
-              style={{ background: 'linear-gradient(to left, rgba(10,10,10,0.7), transparent)', opacity: canScrollRight ? 1 : 0 }}
-            />
-
-          {/* Carousel track */}
-          <div ref={carouselRef} className="carousel-track">
-            {bestWorkProjects.map((project, i) => (
-              <article
-                key={project.title}
-                onClick={() => openModal(project)}
-                className="carousel-card group cursor-pointer rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] hover:border-white/20"
-                style={{ animationDelay: `${i * 0.08}s` }}
-              >
-                {/* Placeholder image */}
-                <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-neutral-900">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-white/[0.02]" />
-                  <span className="relative z-10 text-sm text-white/30">Future image or video preview</span>
-                  <div className="absolute right-0 top-0 h-32 w-32 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/5 to-transparent" />
-                  <div className="absolute inset-0 flex items-center justify-center rounded-[1.5rem] bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
-                    <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm">View Details</span>
-                  </div>
+              {/* Left — visual panel */}
+              <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-neutral-900 lg:min-h-[480px]">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.2),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.13),transparent_38%)]" />
+                <div className="absolute right-0 top-0 h-52 w-52 rounded-bl-[5rem] bg-gradient-to-bl from-emerald-400/[0.12] to-transparent" />
+                <div className="absolute bottom-0 left-0 h-36 w-36 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.09] to-transparent" />
+                {/* Large background number */}
+                <div className="absolute left-6 top-4 select-none text-[96px] font-bold leading-none text-white/[0.035]">
+                  {String(displayIdx + 1).padStart(2, '0')}
                 </div>
-                <div className="mt-6">
-                  <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
-                  <h3 className="mt-4 text-2xl font-semibold transition group-hover:text-white">{project.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-white/65">{project.summary}</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {project.tools.map(t => (
-                      <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.12] hover:text-white">{t}</span>
-                    ))}
+                <span className="relative z-10 text-sm text-white/20">Future image or video preview</span>
+                {/* Hover overlay */}
+                <div
+                  className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/25 hover:opacity-100"
+                  onClick={() => openModal(bestWorkProjects[displayIdx])}
+                >
+                  <span className="rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
+                </div>
+              </div>
+
+              {/* Right — info panel */}
+              <div className="flex flex-col justify-center p-8 md:p-10 lg:p-12">
+                <span className="inline-flex w-fit rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-white/55">
+                  {bestWorkProjects[displayIdx].category}
+                </span>
+                <h3 className="mt-5 text-2xl font-semibold leading-snug md:text-3xl lg:text-[2rem]">
+                  {bestWorkProjects[displayIdx].title}
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-white/60">
+                  {bestWorkProjects[displayIdx].summary}
+                </p>
+
+                {/* Highlights */}
+                <ul className="mt-6 space-y-2">
+                  {bestWorkProjects[displayIdx].highlights.map(h => (
+                    <li key={h} className="flex items-start gap-3 text-sm text-white/65">
+                      <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/[0.12] text-[9px] text-emerald-300">✓</span>
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Tools */}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {bestWorkProjects[displayIdx].tools.map(t => (
+                    <span key={t} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-white/65 transition hover:bg-white/[0.12] hover:text-white">{t}</span>
+                  ))}
+                </div>
+
+                {/* Nav row */}
+                <div className="mt-8 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={prevSlide}
+                      disabled={slideIndex === 0 || flipping}
+                      aria-label="Previous"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+                    <button
+                      onClick={nextSlide}
+                      disabled={slideIndex === TOTAL - 1 || flipping}
+                      aria-label="Next"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+                    {/* Progress bar */}
+                    <div className="relative ml-1 h-[3px] w-24 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="absolute left-0 top-0 h-full rounded-full bg-white/65 transition-all duration-500"
+                        style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
+                      />
+                    </div>
                   </div>
                   <button
-                    onClick={e => { e.stopPropagation(); openModal(project); }}
-                    className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]"
+                    onClick={() => openModal(bestWorkProjects[displayIdx])}
+                    className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     View Case Study
                   </button>
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
 
-          </div>{/* end relative wrapper */}
-
-          {/* Progress bar */}
-          <div className="mt-8 flex items-center justify-center gap-4">
-            <div className="relative h-[3px] w-48 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="absolute left-0 top-0 h-full rounded-full bg-white/70 transition-all duration-500"
-                style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
-              />
             </div>
-            <span className="text-xs tabular-nums text-white/40">{slideIndex + 1} / {TOTAL}</span>
           </div>
+
         </div>
       </section>
 
