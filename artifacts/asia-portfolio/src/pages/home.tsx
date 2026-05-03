@@ -50,34 +50,56 @@ function useStagger(_count: number, threshold = 0.1) {
 function BestWorkCard({ project, idx, onOpen }: { project: Project; idx: number; onOpen: (p: Project) => void }) {
   return (
     <div className="mx-auto w-full max-w-[520px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
-      {/* Square image area */}
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-neutral-900">
+      {/* Video area — medium height (16:9-ish) */}
+      <div className="relative flex h-[220px] items-center justify-center overflow-hidden bg-neutral-900">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.25),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.18),transparent_40%)]" />
-        <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/[0.16] to-transparent" />
-        <div className="absolute bottom-0 left-0 h-28 w-28 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.12] to-transparent" />
-        <div className="absolute left-4 top-2 select-none text-[88px] font-black leading-none tracking-tighter text-white/[0.045]">
+        <div className="absolute right-0 top-0 h-32 w-32 rounded-bl-[3rem] bg-gradient-to-bl from-emerald-400/[0.16] to-transparent" />
+        <div className="absolute bottom-0 left-0 h-20 w-20 rounded-tr-[2rem] bg-gradient-to-tr from-indigo-400/[0.12] to-transparent" />
+        <div className="absolute left-4 top-1 select-none text-[72px] font-black leading-none tracking-tighter text-white/[0.045]">
           {String(idx + 1).padStart(2, '0')}
         </div>
-        <span className="relative z-10 text-xs text-white/20">Future image or video preview</span>
+        {/* Play icon placeholder */}
+        <div className="relative z-10 flex flex-col items-center gap-2">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] backdrop-blur-sm">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" className="ml-1 text-white/60">
+              <path d="M4 2.5l9 5.5-9 5.5V2.5z"/>
+            </svg>
+          </div>
+          <span className="text-[11px] text-white/30">Video coming soon</span>
+        </div>
+        {/* Hover overlay */}
         <div
-          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/35 hover:opacity-100"
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/40 hover:opacity-100"
           onClick={() => onOpen(project)}
         >
           <span className="rounded-full border border-white/25 bg-white/10 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
         </div>
       </div>
-      {/* Info below */}
+
+      {/* All text below */}
       <div className="p-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/55">{project.category}</span>
-          <div className="flex flex-wrap gap-1">
-            {project.tools.slice(0, 3).map(t => (
-              <span key={t} className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-white/50">{t}</span>
-            ))}
-          </div>
+          {project.tools.slice(0, 3).map(t => (
+            <span key={t} className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-white/45">{t}</span>
+          ))}
         </div>
         <h3 className="mt-4 text-xl font-semibold leading-snug">{project.title}</h3>
-        <p className="mt-2 text-sm leading-6 text-white/55 line-clamp-2">{project.summary}</p>
+        <p className="mt-2 text-sm leading-6 text-white/55">{project.summary}</p>
+        <ul className="mt-4 space-y-1.5">
+          {project.highlights.map(h => (
+            <li key={h} className="flex items-start gap-2.5 text-[13px] text-white/60">
+              <span className="mt-[3px] flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-[8px] text-emerald-300">✓</span>
+              {h}
+            </li>
+          ))}
+        </ul>
+        <button
+          onClick={() => onOpen(project)}
+          className="mt-5 w-full rounded-xl border border-white/10 py-2.5 text-sm font-medium text-white/70 transition hover:border-white/25 hover:bg-white/[0.05] hover:text-white"
+        >
+          View Details →
+        </button>
       </div>
     </div>
   );
@@ -86,11 +108,21 @@ function BestWorkCard({ project, idx, onOpen }: { project: Project; idx: number;
 /* ── Project Modal ───────────────────────────────────────────────────────── */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const [closing, setClosing] = useState(false);
+  const [videoPhase, setVideoPhase] = useState(true); // true = video screen, false = details screen
 
   const close = useCallback(() => {
     setClosing(true);
     setTimeout(onClose, 220);
   }, [onClose]);
+
+  const skipVideo = useCallback(() => {
+    setVideoPhase(false);
+  }, []);
+
+  useEffect(() => {
+    // Reset video phase each time a new project is opened
+    setVideoPhase(true);
+  }, [project]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -105,62 +137,118 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   return (
     <div
       className={`modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 ${closing ? 'closing' : ''}`}
-      style={{ backgroundColor: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+      style={{ backgroundColor: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
       onClick={close}
     >
       <div
-        className={`modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/10 bg-neutral-900 shadow-[0_40px_120px_rgba(0,0,0,0.8)] ${closing ? 'closing' : ''}`}
+        className={`modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/10 bg-neutral-900 shadow-[0_40px_120px_rgba(0,0,0,0.85)] ${closing ? 'closing' : ''}`}
         onClick={e => e.stopPropagation()}
       >
+        {/* Close button — always visible */}
         <button
           onClick={close}
-          className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/40 text-white/60 backdrop-blur-sm transition hover:bg-white/10 hover:text-white"
           aria-label="Close"
         >✕</button>
 
-        <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-t-[2rem] border-b border-white/10 bg-neutral-950">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.12),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_35%)]" />
-          <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/[0.08] to-transparent" />
-          <span className="relative text-sm text-white/25">Future image or video preview</span>
-        </div>
-
-        <div className="p-7 md:p-9">
-          <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
-          <h2 className="mt-4 text-2xl font-semibold md:text-3xl">{project.title}</h2>
-          <p className="mt-4 text-sm leading-7 text-white/70">{project.details}</p>
-
-          <div className="mt-6">
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">What it does</p>
-            <ul className="space-y-2">
-              {project.highlights.map(h => (
-                <li key={h} className="flex items-start gap-3 text-sm text-white/70">
-                  <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-[10px] text-emerald-300">✓</span>
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-6">
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">Tech stack</p>
-            <div className="flex flex-wrap gap-2">
-              {project.tools.map(t => (
-                <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.13] hover:text-white">{t}</span>
-              ))}
+        {videoPhase ? (
+          /* ── VIDEO PHASE ── */
+          <div className="flex flex-col">
+            {/* Full-width video placeholder */}
+            <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-t-[2rem] bg-neutral-950">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_40%)]" />
+              <div className="absolute right-0 top-0 h-48 w-48 rounded-bl-[5rem] bg-gradient-to-bl from-emerald-400/[0.1] to-transparent" />
+              <div className="absolute bottom-0 left-0 h-32 w-32 rounded-tr-[4rem] bg-gradient-to-tr from-indigo-400/[0.08] to-transparent" />
+              {/* Play button */}
+              <div className="relative z-10 flex flex-col items-center gap-4">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/20 bg-white/[0.08] backdrop-blur-sm transition hover:bg-white/[0.14] hover:scale-105 cursor-pointer">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" className="ml-2 text-white/70">
+                    <path d="M7 4l18 10L7 24V4z"/>
+                  </svg>
+                </div>
+                <p className="text-sm text-white/40">Video preview — coming soon</p>
+              </div>
+              {/* Skip video button */}
+              <button
+                onClick={skipVideo}
+                className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-4 py-2 text-xs text-white/60 backdrop-blur-sm transition hover:border-white/30 hover:text-white"
+              >
+                Skip video <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l4 4-4 4M7 2l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
+              </button>
+            </div>
+            {/* Project title bar below video */}
+            <div className="flex items-center justify-between gap-4 border-t border-white/[0.07] px-7 py-5">
+              <div>
+                <span className="text-xs text-white/40">{project.category}</span>
+                <h2 className="mt-1 text-lg font-semibold leading-tight">{project.title}</h2>
+              </div>
+              <button
+                onClick={skipVideo}
+                className="shrink-0 rounded-xl border border-white/15 px-4 py-2 text-sm text-white/65 transition hover:border-white/30 hover:bg-white/[0.05] hover:text-white"
+              >
+                View Details →
+              </button>
             </div>
           </div>
+        ) : (
+          /* ── DETAILS PHASE ── */
+          <div>
+            {/* Compact video thumbnail at top */}
+            <div
+              className="relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-t-[2rem] bg-neutral-950 group"
+              onClick={() => setVideoPhase(true)}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.14),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.09),transparent_35%)]" />
+              <div className="relative z-10 flex flex-col items-center gap-2 opacity-50 group-hover:opacity-80 transition-opacity">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.08]">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="ml-0.5 text-white">
+                    <path d="M4 2.5l9 5.5-9 5.5V2.5z"/>
+                  </svg>
+                </div>
+                <span className="text-[11px] text-white/50">Replay video</span>
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-neutral-900 to-transparent" />
+            </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              onClick={() => { close(); setTimeout(() => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }, 260); }}
-              className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,255,255,0.18)] active:scale-[0.97]"
-            >Start a Similar Project</button>
-            <button
-              onClick={close}
-              className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-            >Close</button>
+            <div className="p-7 md:p-9">
+              <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
+              <h2 className="mt-4 text-2xl font-semibold md:text-3xl">{project.title}</h2>
+              <p className="mt-4 text-sm leading-7 text-white/70">{project.details}</p>
+
+              <div className="mt-6">
+                <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">What it does</p>
+                <ul className="space-y-2">
+                  {project.highlights.map(h => (
+                    <li key={h} className="flex items-start gap-3 text-sm text-white/70">
+                      <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-[10px] text-emerald-300">✓</span>
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6">
+                <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">Tech stack</p>
+                <div className="flex flex-wrap gap-2">
+                  {project.tools.map(t => (
+                    <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.13] hover:text-white">{t}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  onClick={() => { close(); setTimeout(() => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }, 260); }}
+                  className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,255,255,0.18)] active:scale-[0.97]"
+                >Start a Similar Project</button>
+                <button
+                  onClick={close}
+                  className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+                >Close</button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
