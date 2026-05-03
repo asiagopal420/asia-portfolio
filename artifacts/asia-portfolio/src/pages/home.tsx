@@ -260,6 +260,10 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState('');
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
+  /* ── All Work filter + search state ── */
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+
   /* ── 3D carousel state ── */
   const [slideIndex, setSlideIndex] = useState(0);
   const [nextIdx, setNextIdx] = useState<number | null>(null);
@@ -538,6 +542,24 @@ export default function Home() {
     },
   ];
 
+  /* ── Filter category map ── */
+  const filterMap: Record<string, string[]> = {
+    'All': [],
+    'Automation': ['Automation','CRM','HR Automation','AI Automation','Email Automation'],
+    'Chatbots': ['RAG / Chatbot','AI Voice'],
+    'RAG': ['RAG / Chatbot'],
+    'CRM': ['CRM'],
+    'Content Systems': ['Content Automation','Email Automation'],
+    'SaaS': ['AI Automation','AI Voice'],
+  };
+
+  const filteredWork = allWorkProjects.filter(p => {
+    const matchesFilter = activeFilter === 'All' || (filterMap[activeFilter] ?? []).includes(p.category);
+    const q = searchQuery.toLowerCase();
+    const matchesSearch = !q || p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.tools.some(t => t.toLowerCase().includes(q));
+    return matchesFilter && matchesSearch;
+  });
+
   const services = [
     'AI Workflow Automation','n8n Automation','Zapier Automation',
     'AI Chatbot Development','RAG Knowledge Assistant','Lead Generation Automation',
@@ -730,17 +752,26 @@ export default function Home() {
           </div>
           <div className="mb-6 flex flex-wrap gap-3">
             {['All','Automation','Chatbots','RAG','CRM','Content Systems','SaaS'].map(f => (
-              <button key={f} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/5 hover:text-white hover:border-white/20 hover:scale-[1.03]">{f}</button>
+              <button
+                key={f}
+                onClick={() => setActiveFilter(f)}
+                className={`rounded-full border px-4 py-2 text-sm transition hover:scale-[1.03] ${activeFilter === f ? 'border-white/40 bg-white/10 text-white' : 'border-white/10 text-white/70 hover:bg-white/5 hover:text-white hover:border-white/20'}`}
+              >{f}</button>
             ))}
           </div>
           <div className="mb-6">
             <input
-              placeholder="Search work..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search by name, category, or tool..."
               className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm outline-none placeholder:text-white/35 transition focus:border-white/20 focus:bg-white/[0.07]"
             />
           </div>
+          {filteredWork.length === 0 && (
+            <div className="py-16 text-center text-sm text-white/40">No projects match your search.</div>
+          )}
           <div ref={allWorkStagger.ref} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {allWorkProjects.map((project, i) => (
+            {filteredWork.map((project, i) => (
               <div
                 key={project.title}
                 className={`reveal flex flex-col rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.07] hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] ${allWorkStagger.visible ? 'visible' : ''}`}
