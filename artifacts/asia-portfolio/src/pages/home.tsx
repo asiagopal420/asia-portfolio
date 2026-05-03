@@ -396,10 +396,13 @@ export default function Home() {
       const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 1;
       const gap = 24;
       const stride = cardWidth + gap;
-      const idx = stride > 1 ? Math.round(track.scrollLeft / stride) : 0;
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
+      const atStart = track.scrollLeft <= 4;
+      // When fully scrolled to the end, report the last card so counter shows "12 of 12"
+      const idx = atEnd ? TOTAL - 1 : (stride > 1 ? Math.round(track.scrollLeft / stride) : 0);
       setSlideIndex(Math.max(0, Math.min(TOTAL - 1, idx)));
-      setCanScrollLeft(track.scrollLeft > 4);
-      setCanScrollRight(track.scrollLeft < track.scrollWidth - track.clientWidth - 4);
+      setCanScrollLeft(!atStart);
+      setCanScrollRight(!atEnd);
     };
     sync();
     track.addEventListener('scroll', sync, { passive: true });
