@@ -75,34 +75,23 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         className={`modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/10 bg-neutral-900 shadow-[0_40px_120px_rgba(0,0,0,0.8)] ${closing ? 'closing' : ''}`}
         onClick={e => e.stopPropagation()}
       >
-        {/* Close button */}
         <button
           onClick={close}
           className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
           aria-label="Close"
-        >
-          ✕
-        </button>
+        >✕</button>
 
-        {/* Placeholder image area */}
         <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-t-[2rem] border-b border-white/10 bg-neutral-950">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.12),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_35%)]" />
-          <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/8 to-transparent" />
+          <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/[0.08] to-transparent" />
           <span className="relative text-sm text-white/25">Future image or video preview</span>
         </div>
 
-        {/* Content */}
         <div className="p-7 md:p-9">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">
-              {project.category}
-            </span>
-          </div>
-
+          <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
           <h2 className="mt-4 text-2xl font-semibold md:text-3xl">{project.title}</h2>
           <p className="mt-4 text-sm leading-7 text-white/70">{project.details}</p>
 
-          {/* Highlights */}
           <div className="mt-6">
             <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">What it does</p>
             <ul className="space-y-2">
@@ -115,32 +104,24 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </ul>
           </div>
 
-          {/* Tools */}
           <div className="mt-6">
             <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">Tech stack</p>
             <div className="flex flex-wrap gap-2">
               {project.tools.map(t => (
-                <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.13] hover:text-white">
-                  {t}
-                </span>
+                <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.13] hover:text-white">{t}</span>
               ))}
             </div>
           </div>
 
-          {/* CTA */}
           <div className="mt-8 flex flex-wrap gap-3">
             <button
               onClick={() => { close(); setTimeout(() => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }, 260); }}
               className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,255,255,0.18)] active:scale-[0.97]"
-            >
-              Start a Similar Project
-            </button>
+            >Start a Similar Project</button>
             <button
               onClick={close}
               className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-            >
-              Close
-            </button>
+            >Close</button>
           </div>
         </div>
       </div>
@@ -158,9 +139,11 @@ export default function Home() {
   const [form, setForm] = useState({ name: '', email: '', projectType: '', budget: '', message: '' });
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-
-  /* Modal state */
   const [modalProject, setModalProject] = useState<Project | null>(null);
+
+  /* ── Carousel state ── */
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [slideIndex, setSlideIndex] = useState(0);
 
   const openModal = (project: Project) => setModalProject(project);
   const closeModal = useCallback(() => setModalProject(null), []);
@@ -199,7 +182,7 @@ export default function Home() {
 
   /* Section reveal refs */
   const featureStagger  = useStagger(4);
-  const bestWorkStagger = useStagger(3, 0.08);
+  const bestWorkReveal  = useReveal(0.06);
   const allWorkHead     = useReveal();
   const allWorkStagger  = useStagger(6, 0.06);
   const aboutLeft       = useReveal();
@@ -211,6 +194,7 @@ export default function Home() {
   const contactLeft     = useReveal();
   const contactRight    = useReveal(0.08);
 
+  /* ── Projects data ── */
   const bestWorkProjects: Project[] = [
     {
       title: 'Lead Generation Automation System',
@@ -229,7 +213,7 @@ export default function Home() {
     {
       title: 'Customer Support AI RAG Assistant',
       category: 'RAG / Chatbot',
-      summary: 'A knowledge-based AI assistant concept for answering customer questions using company documents and smart retrieval.',
+      summary: 'A knowledge-based AI assistant for answering customer questions using company documents and smart retrieval.',
       tools: ['OpenAI','RAG','Langflow','Vector DB','API'],
       details: 'A Retrieval-Augmented Generation assistant that ingests your company knowledge base — docs, FAQs, policies — and provides instant, accurate answers to customer questions with citation references from source documents.',
       highlights: [
@@ -243,26 +227,100 @@ export default function Home() {
     {
       title: 'Invoice and CRM Automation Workflow',
       category: 'CRM',
-      summary: 'A workflow concept for handling invoices, updating CRM records, and triggering business notifications automatically.',
+      summary: 'A workflow for handling invoices, updating CRM records, and triggering business notifications automatically.',
       tools: ['n8n','CRM','Email','Webhook','Automation'],
       details: 'Eliminates manual data entry by connecting your invoicing tool to your CRM. When a deal closes, invoices are created automatically, CRM records are updated, and your team gets notified — all without lifting a finger.',
       highlights: [
         'Auto-generates invoices on deal close',
         'Syncs payment status back to CRM records',
         'Sends payment reminders on a schedule',
-        'Internal Slack/email notifications for the team',
+        'Internal Slack or email notifications for the team',
         'Logs all activity in a central audit trail',
       ],
     },
+    {
+      title: 'Social Media Content Automation Pipeline',
+      category: 'Content Automation',
+      summary: 'An AI-powered pipeline that generates, schedules, and publishes social media content across platforms automatically.',
+      tools: ['OpenAI','Make','Buffer','Airtable','Webhook'],
+      details: 'A fully automated content pipeline that takes a brief or topic, generates platform-optimized copy using GPT, routes it through an approval step, then schedules and publishes posts across LinkedIn, Twitter, and Instagram on a defined calendar.',
+      highlights: [
+        'AI-generated captions and hashtags per platform',
+        'Airtable content calendar with approval workflow',
+        'Auto-scheduling to Buffer or native APIs',
+        'Repurposes long-form content into short posts',
+        'Weekly performance digest sent by email',
+      ],
+    },
+    {
+      title: 'AI Email Marketing Personalization System',
+      category: 'Email Automation',
+      summary: 'A smart email system that segments your audience and sends personalized AI-written campaigns at the right time.',
+      tools: ['n8n','Mailchimp','OpenAI','CRM','Webhook'],
+      details: 'Connects your CRM to your email platform and uses AI to write personalized subject lines and body content per segment. It triggers campaigns based on user behaviour — signups, purchases, inactivity — and tracks opens and clicks back into the CRM.',
+      highlights: [
+        'Behavior-triggered email sequences',
+        'AI-generated personalized subject lines and content',
+        'Dynamic segmentation from CRM data',
+        'A/B test variant generation via GPT',
+        'Engagement data synced back to CRM for lead scoring',
+      ],
+    },
+    {
+      title: 'Multi-Agent Business Intelligence Bot',
+      category: 'AI Agents',
+      summary: 'A team of specialized AI agents that research, analyze, and report on business metrics and market data daily.',
+      tools: ['LangChain','OpenAI','n8n','API','Zapier'],
+      details: 'A multi-agent system where each AI agent specializes in one function — one scrapes market data, another analyzes trends, a third compiles reports — and they collaborate via a coordinator agent to deliver a concise daily intelligence briefing.',
+      highlights: [
+        'Coordinator agent delegates tasks to specialist agents',
+        'Live market and competitor data retrieval via APIs',
+        'Automated analysis and trend detection',
+        'Daily briefing report emailed to stakeholders',
+        'Modular design — add or swap agents easily',
+      ],
+    },
   ];
+
+  const TOTAL = bestWorkProjects.length;
+
+  /* Carousel navigation */
+  const goTo = useCallback((idx: number) => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(TOTAL - 1, idx));
+    const card = track.children[clamped] as HTMLElement | undefined;
+    if (card) {
+      // Use offsetLeft relative to scrollable container
+      track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+    }
+    setSlideIndex(clamped);
+  }, [TOTAL]);
+
+  const prevSlide = () => goTo(slideIndex - 1);
+  const nextSlide = () => goTo(slideIndex + 1);
+
+  /* Sync dot to natural scroll position */
+  useEffect(() => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const onScroll = () => {
+      const cardWidth = (track.children[0] as HTMLElement)?.offsetWidth ?? 1;
+      const gap = 24;
+      const idx = Math.round(track.scrollLeft / (cardWidth + gap));
+      setSlideIndex(Math.max(0, Math.min(TOTAL - 1, idx)));
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => track.removeEventListener('scroll', onScroll);
+  }, [TOTAL]);
 
   const allWorkProjects = [
     'Lead Generation Automation System',
     'Customer Support AI RAG Assistant',
     'Invoice and CRM Automation Workflow',
     'Social Media Content Automation',
-    'Email Follow-up Workflow',
-    'Business Process Automation',
+    'AI Email Marketing System',
+    'Multi-Agent Business Intelligence Bot',
   ];
 
   const services = [
@@ -274,12 +332,10 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
 
-      {/* ── Modal ──────────────────────────────────────────────────────────── */}
-      {modalProject && (
-        <ProjectModal project={modalProject} onClose={closeModal} />
-      )}
+      {/* ── Modal ── */}
+      {modalProject && <ProjectModal project={modalProject} onClose={closeModal} />}
 
-      {/* ── Navigation ─────────────────────────────────────────────────── */}
+      {/* ── Navigation ── */}
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <span className="text-lg font-semibold tracking-wide">Asia Sen</span>
@@ -291,14 +347,12 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* ── Hero ───────────────────────────────────────────────────────── */}
+      {/* ── Hero ── */}
       <section id="home" className="relative overflow-hidden px-6 py-24 md:py-32">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_25%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
           <div>
-            <div className="hero-item mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: '0.1s' }}>
-              AI Agent Developer
-            </div>
+            <div className="hero-item mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: '0.1s' }}>AI Agent Developer</div>
             <h1 className="hero-item max-w-3xl text-4xl font-semibold leading-tight md:text-6xl" style={{ animationDelay: '0.22s' }}>
               I Build AI Automation Systems That Save Time and Grow Businesses
             </h1>
@@ -306,12 +360,8 @@ export default function Home() {
               I help businesses automate workflows using n8n, Zapier, AI agents, chatbots, APIs, webhooks, CRM systems, and smart process automation.
             </p>
             <div className="hero-item mt-8 flex flex-wrap gap-4" style={{ animationDelay: '0.48s' }}>
-              <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.04] active:scale-[0.98]">
-                View Best Work
-              </button>
-              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08] hover:scale-[1.02]">
-                Contact Me
-              </button>
+              <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.04] active:scale-[0.98]">View Best Work</button>
+              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08] hover:scale-[1.02]">Contact Me</button>
             </div>
             <div className="hero-item mt-12" style={{ animationDelay: '0.6s' }}>
               <p className="mb-4 text-center text-xs uppercase tracking-[0.3em] text-white/50">I Work With</p>
@@ -356,7 +406,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Feature bar ────────────────────────────────────────────────── */}
+      {/* ── Feature bar ── */}
       <section className="px-6 py-10">
         <div ref={featureStagger.ref} className="mx-auto grid max-w-7xl gap-6 md:grid-cols-4">
           {[
@@ -377,31 +427,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Best Work ──────────────────────────────────────────────────── */}
+      {/* ── Best Work (Carousel) ── */}
       <section id="best-work" className="px-6 py-24">
-        <div className="mx-auto max-w-7xl">
+        <div ref={bestWorkReveal.ref} className={`reveal mx-auto max-w-7xl ${bestWorkReveal.visible ? 'visible' : ''}`}>
+
+          {/* Header row */}
           <div className="mb-10 flex items-end justify-between gap-6">
-            <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
-            <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
+            <div>
+              <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
+              <p className="mt-1 text-xs text-white/35">{slideIndex + 1} of {TOTAL}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              {/* Prev / Next arrows */}
+              <button
+                onClick={prevSlide}
+                disabled={slideIndex === 0}
+                aria-label="Previous"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
+              >
+                ←
+              </button>
+              <button
+                onClick={nextSlide}
+                disabled={slideIndex === TOTAL - 1}
+                aria-label="Next"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
+              >
+                →
+              </button>
+              <a href="#all-work" className="ml-2 text-sm text-white/70 transition hover:text-white">View all work</a>
+            </div>
           </div>
-          <div ref={bestWorkStagger.ref} className="grid gap-6 lg:grid-cols-3">
+
+          {/* Carousel track */}
+          <div ref={carouselRef} className="carousel-track">
             {bestWorkProjects.map((project, i) => (
               <article
                 key={project.title}
                 onClick={() => openModal(project)}
-                className={`reveal-scale group cursor-pointer rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] hover:border-white/20 ${bestWorkStagger.visible ? 'visible' : ''}`}
-                style={bestWorkStagger.delay(i)}
+                className="carousel-card group cursor-pointer rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] hover:border-white/20"
+                style={{ animationDelay: `${i * 0.08}s` }}
               >
                 {/* Placeholder image */}
                 <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-neutral-900">
                   <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-white/[0.02]" />
                   <span className="relative z-10 text-sm text-white/30">Future image or video preview</span>
                   <div className="absolute right-0 top-0 h-32 w-32 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/5 to-transparent" />
-                  {/* "Click to view" hint on hover */}
                   <div className="absolute inset-0 flex items-center justify-center rounded-[1.5rem] bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
-                    <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm">
-                      View Details
-                    </span>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm">View Details</span>
                   </div>
                 </div>
                 <div className="mt-6">
@@ -423,10 +496,28 @@ export default function Home() {
               </article>
             ))}
           </div>
+
+          {/* Dot indicators */}
+          <div className="mt-8 flex items-center justify-center gap-2">
+            {bestWorkProjects.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                aria-label={`Go to project ${i + 1}`}
+                className="transition-all duration-300"
+                style={{
+                  width: i === slideIndex ? '28px' : '8px',
+                  height: '8px',
+                  borderRadius: '9999px',
+                  backgroundColor: i === slideIndex ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.2)',
+                }}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── All Work ───────────────────────────────────────────────────── */}
+      {/* ── All Work ── */}
       <section id="all-work" className="px-6 py-24">
         <div className="mx-auto max-w-7xl">
           <div ref={allWorkHead.ref} className={`reveal mb-10 ${allWorkHead.visible ? 'visible' : ''}`}>
@@ -453,16 +544,14 @@ export default function Home() {
               >
                 <p className="text-xs uppercase tracking-[0.2em] text-white/40">Project {i + 1}</p>
                 <h3 className="mt-3 text-xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/65">
-                  Editable project card ready for future screenshots, metrics, videos, and case study links.
-                </p>
+                <p className="mt-2 text-sm leading-6 text-white/65">Editable project card ready for future screenshots, metrics, videos, and case study links.</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── About ──────────────────────────────────────────────────────── */}
+      {/* ── About ── */}
       <section id="about" className="px-6 py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_0.8fr]">
           <div ref={aboutLeft.ref} className={`reveal-left ${aboutLeft.visible ? 'visible' : ''}`}>
@@ -475,22 +564,15 @@ export default function Home() {
           <div ref={aboutRight.ref} className={`reveal-right rounded-[2rem] border border-white/10 bg-white/5 p-6 ${aboutRight.visible ? 'visible' : ''}`}>
             <h3 className="text-xl font-semibold">Core Skills</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/70">
-              {[
-                'AI Automation','n8n and Zapier Workflows','AI Chatbots','RAG Assistants',
-                'API and Webhook Integrations','CRM and Lead Automation','Content and Business Process Automation',
-              ].map((skill, i) => (
-                <li
-                  key={skill}
-                  className="rounded-xl border border-white/10 px-4 py-3 transition hover:bg-white/5 hover:text-white hover:border-white/20"
-                  style={{ transitionDelay: aboutRight.visible ? `${i * 0.06}s` : '0s' }}
-                >{skill}</li>
+              {['AI Automation','n8n and Zapier Workflows','AI Chatbots','RAG Assistants','API and Webhook Integrations','CRM and Lead Automation','Content and Business Process Automation'].map((skill, i) => (
+                <li key={skill} className="rounded-xl border border-white/10 px-4 py-3 transition hover:bg-white/5 hover:text-white hover:border-white/20" style={{ transitionDelay: aboutRight.visible ? `${i * 0.06}s` : '0s' }}>{skill}</li>
               ))}
             </ul>
           </div>
         </div>
       </section>
 
-      {/* ── Services ───────────────────────────────────────────────────── */}
+      {/* ── Services ── */}
       <section id="services" className="px-6 py-24">
         <div className="mx-auto max-w-7xl">
           <div ref={servicesHead.ref} className={`reveal mb-10 ${servicesHead.visible ? 'visible' : ''}`}>
@@ -505,38 +587,22 @@ export default function Home() {
                 style={servicesStagger.delay(i)}
               >
                 <h3 className="text-xl font-semibold transition group-hover:text-white">{service}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/65">
-                  Professional and scalable solution tailored for business workflow improvement and automation.
-                </p>
-                <a href="#contact" className="mt-5 inline-block text-sm font-medium text-white/80 transition hover:text-white hover:translate-x-1">
-                  Let's Talk →
-                </a>
+                <p className="mt-3 text-sm leading-6 text-white/65">Professional and scalable solution tailored for business workflow improvement and automation.</p>
+                <a href="#contact" className="mt-5 inline-block text-sm font-medium text-white/80 transition hover:text-white hover:translate-x-1">Let's Talk →</a>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Process ────────────────────────────────────────────────────── */}
+      {/* ── Process ── */}
       <section className="px-6 py-24">
-        <div
-          ref={processReveal.ref}
-          className={`reveal mx-auto max-w-7xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-8 md:p-12 ${processReveal.visible ? 'visible' : ''}`}
-        >
+        <div ref={processReveal.ref} className={`reveal mx-auto max-w-7xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-8 md:p-12 ${processReveal.visible ? 'visible' : ''}`}>
           <p className="text-sm uppercase tracking-[0.25em] text-white/45">Process</p>
           <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Simple, Clear, and Built Around Results</h2>
           <div ref={processStagger.ref} className="mt-10 grid gap-5 md:grid-cols-4">
-            {[
-              ['01','Understand the workflow'],
-              ['02','Design the automation'],
-              ['03','Build and connect the system'],
-              ['04','Refine and scale later'],
-            ].map(([num, step], i) => (
-              <div
-                key={num}
-                className={`reveal-scale rounded-[1.5rem] border border-white/10 bg-black/20 p-6 transition hover:-translate-y-1 hover:bg-black/30 ${processStagger.visible ? 'visible' : ''}`}
-                style={processStagger.delay(i)}
-              >
+            {[['01','Understand the workflow'],['02','Design the automation'],['03','Build and connect the system'],['04','Refine and scale later']].map(([num, step], i) => (
+              <div key={num} className={`reveal-scale rounded-[1.5rem] border border-white/10 bg-black/20 p-6 transition hover:-translate-y-1 hover:bg-black/30 ${processStagger.visible ? 'visible' : ''}`} style={processStagger.delay(i)}>
                 <p className="text-sm text-white/40">{num}</p>
                 <h3 className="mt-3 text-lg font-semibold">{step}</h3>
               </div>
@@ -545,18 +611,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Contact ────────────────────────────────────────────────────── */}
+      {/* ── Contact ── */}
       <section id="contact" className="px-6 py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
           <div ref={contactLeft.ref} className={`reveal-left ${contactLeft.visible ? 'visible' : ''}`}>
             <p className="text-sm uppercase tracking-[0.25em] text-white/45">Contact</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Let's Build Smarter Systems Together</h2>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-white/70">
-              If you need workflow automation, AI chatbot support, CRM integration, or process improvement, feel free to reach out.
-            </p>
-            <a href="mailto:asiagopal420@gmail.com" className="mt-6 inline-block text-lg font-medium text-white/85 transition hover:text-white">
-              asiagopal420@gmail.com
-            </a>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-white/70">If you need workflow automation, AI chatbot support, CRM integration, or process improvement, feel free to reach out.</p>
+            <a href="mailto:asiagopal420@gmail.com" className="mt-6 inline-block text-lg font-medium text-white/85 transition hover:text-white">asiagopal420@gmail.com</a>
           </div>
           <div ref={contactRight.ref} className={`reveal-right ${contactRight.visible ? 'visible' : ''}`}>
             {formState === 'success' ? (
@@ -564,9 +626,7 @@ export default function Home() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl shadow-[0_0_40px_rgba(16,185,129,0.2)]">✓</div>
                 <h3 className="mt-6 text-2xl font-semibold">Message Sent</h3>
                 <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">Thank you for reaching out. I've received your message and will get back to you within 24 hours.</p>
-                <button onClick={() => setFormState('idle')} className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white">
-                  Send another message
-                </button>
+                <button onClick={() => setFormState('idle')} className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white">Send another message</button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
@@ -589,7 +649,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Footer ─────────────────────────────────────────────────────── */}
+      {/* ── Footer ── */}
       <footer className="border-t border-white/10 px-6 py-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Asia Sen. AI Agent Developer.</p>
