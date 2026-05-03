@@ -621,28 +621,15 @@ export default function Home() {
 
           </div>{/* end relative wrapper */}
 
-          {/* Dot indicators */}
-          <div className="mt-8 flex items-center justify-center gap-1">
-            {bestWorkProjects.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => goTo(i)}
-                aria-label={`Go to project ${i + 1}`}
-                className="flex items-center justify-center p-2 transition-all duration-300"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}
-              >
-                <span
-                  className="block transition-all duration-300"
-                  style={{
-                    width: i === slideIndex ? '28px' : '8px',
-                    height: '8px',
-                    borderRadius: '9999px',
-                    backgroundColor: i === slideIndex ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
-                    boxShadow: i === slideIndex ? '0 0 8px rgba(255,255,255,0.3)' : 'none',
-                  }}
-                />
-              </button>
-            ))}
+          {/* Progress bar */}
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <div className="relative h-[3px] w-48 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="absolute left-0 top-0 h-full rounded-full bg-white/70 transition-all duration-500"
+                style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
+              />
+            </div>
+            <span className="text-xs tabular-nums text-white/40">{slideIndex + 1} / {TOTAL}</span>
           </div>
         </div>
       </section>
