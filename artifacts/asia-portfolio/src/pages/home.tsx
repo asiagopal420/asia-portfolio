@@ -506,21 +506,36 @@ export default function Home() {
   const prevSlide = () => goTo(slideIndex - 1);
   const nextSlide = () => goTo(slideIndex + 1);
 
-  const allWorkProjects = [
-    'Lead Generation Automation System',
-    'Customer Support AI RAG Assistant',
-    'Invoice and CRM Automation Workflow',
-    'Social Media Content Automation Pipeline',
-    'AI Email Marketing Personalization System',
-    'Multi-Agent Business Intelligence Bot',
-    'Voice AI Customer Service Bot',
-    'E-Commerce Order Processing Automation',
-    'HR Onboarding Automation System',
-    'Real Estate Lead Qualification Bot',
-    'AI Document Processing Pipeline',
-    'Appointment Scheduling Automation',
-    'Competitor Intelligence Monitoring System',
-    'AI-Powered Sales Proposal Generator',
+  const allWorkProjects: Project[] = [
+    ...bestWorkProjects,
+    {
+      title: 'Competitor Intelligence Monitoring System',
+      category: 'AI Automation',
+      summary: 'An automated system that tracks competitor activity, pricing, and content changes — then delivers a weekly intelligence digest.',
+      tools: ['n8n','OpenAI','Webhook','Airtable','Email'],
+      details: 'Continuously monitors competitor websites, social media, and news mentions. AI summarizes changes in positioning, pricing, or product updates and delivers a clean weekly report to your team so you always know what the competition is doing.',
+      highlights: [
+        'Automated scraping of competitor websites and socials',
+        'AI-powered change detection and summarization',
+        'Pricing and product update alerts in real time',
+        'Weekly digest emailed to stakeholders',
+        'Stored history for trend analysis over time',
+      ],
+    },
+    {
+      title: 'AI-Powered Sales Proposal Generator',
+      category: 'AI Automation',
+      summary: 'An AI system that takes a client brief and automatically generates a professional, personalized sales proposal in minutes.',
+      tools: ['OpenAI','n8n','Google Docs','CRM','Webhook'],
+      details: 'Sales reps enter key deal details — client name, pain points, budget, and goals — and the system uses GPT to generate a fully personalized proposal document, complete with executive summary, scope, pricing table, and call to action. The draft is saved to Google Docs and linked in the CRM.',
+      highlights: [
+        'AI-generated proposals tailored to each client',
+        'Auto-fills pricing, scope, and timeline sections',
+        'Saves finished doc to Google Drive and CRM',
+        'Reduces proposal creation time from hours to minutes',
+        'Customizable templates per service or industry',
+      ],
+    },
   ];
 
   const services = [
@@ -696,7 +711,7 @@ export default function Home() {
               disabled={animDir !== 'idle'}
               className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
             >
-              View Case Study
+              View Details
             </button>
           </div>
 
@@ -722,15 +737,29 @@ export default function Home() {
             />
           </div>
           <div ref={allWorkStagger.ref} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {allWorkProjects.map((title, i) => (
+            {allWorkProjects.map((project, i) => (
               <div
-                key={title}
-                className={`reveal rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.07] hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] ${allWorkStagger.visible ? 'visible' : ''}`}
+                key={project.title}
+                className={`reveal flex flex-col rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.07] hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] ${allWorkStagger.visible ? 'visible' : ''}`}
                 style={allWorkStagger.delay(i)}
               >
-                <p className="text-xs uppercase tracking-[0.2em] text-white/40">Project {i + 1}</p>
-                <h3 className="mt-3 text-xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/65">Editable project card ready for future screenshots, metrics, videos, and case study links.</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/40">Project {i + 1}</p>
+                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] text-white/45">{project.category}</span>
+                </div>
+                <h3 className="mt-3 text-xl font-semibold">{project.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-white/60">{project.summary}</p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {project.tools.slice(0, 4).map(t => (
+                    <span key={t} className="rounded-full bg-white/[0.07] px-2.5 py-0.5 text-[11px] text-white/50">{t}</span>
+                  ))}
+                </div>
+                <button
+                  onClick={() => openModal(project)}
+                  className="mt-5 w-full rounded-xl border border-white/10 py-2.5 text-sm font-medium text-white/65 transition hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
+                >
+                  View Details
+                </button>
               </div>
             ))}
           </div>
