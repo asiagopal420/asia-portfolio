@@ -375,11 +375,12 @@ export default function Home() {
     const track = carouselRef.current;
     if (!track) return;
     const clamped = Math.max(0, Math.min(TOTAL - 1, idx));
-    const card = track.children[clamped] as HTMLElement | undefined;
-    if (card) {
-      // Use offsetLeft relative to scrollable container
-      track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
-    }
+    // Measure first card width dynamically so it works across all breakpoints
+    const firstCard = track.children[0] as HTMLElement | undefined;
+    if (!firstCard) return;
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    const gap = 24; // matches gap-6 in CSS
+    track.scrollTo({ left: clamped * (cardWidth + gap), behavior: 'smooth' });
     setSlideIndex(clamped);
   }, [TOTAL]);
 
@@ -391,14 +392,16 @@ export default function Home() {
     const track = carouselRef.current;
     if (!track) return;
     const sync = () => {
-      const cardWidth = (track.children[0] as HTMLElement)?.offsetWidth ?? 1;
+      const firstCard = track.children[0] as HTMLElement | undefined;
+      const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 1;
       const gap = 24;
-      const idx = Math.round(track.scrollLeft / (cardWidth + gap));
+      const stride = cardWidth + gap;
+      const idx = stride > 1 ? Math.round(track.scrollLeft / stride) : 0;
       setSlideIndex(Math.max(0, Math.min(TOTAL - 1, idx)));
       setCanScrollLeft(track.scrollLeft > 4);
       setCanScrollRight(track.scrollLeft < track.scrollWidth - track.clientWidth - 4);
     };
-    sync(); // run on mount too
+    sync();
     track.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     return () => {
@@ -619,20 +622,26 @@ export default function Home() {
           </div>{/* end relative wrapper */}
 
           {/* Dot indicators */}
-          <div className="mt-8 flex items-center justify-center gap-2">
+          <div className="mt-8 flex items-center justify-center gap-1">
             {bestWorkProjects.map((_, i) => (
               <button
                 key={i}
                 onClick={() => goTo(i)}
                 aria-label={`Go to project ${i + 1}`}
-                className="transition-all duration-300"
-                style={{
-                  width: i === slideIndex ? '28px' : '8px',
-                  height: '8px',
-                  borderRadius: '9999px',
-                  backgroundColor: i === slideIndex ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.2)',
-                }}
-              />
+                className="flex items-center justify-center p-2 transition-all duration-300"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', outline: 'none' }}
+              >
+                <span
+                  className="block transition-all duration-300"
+                  style={{
+                    width: i === slideIndex ? '28px' : '8px',
+                    height: '8px',
+                    borderRadius: '9999px',
+                    backgroundColor: i === slideIndex ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
+                    boxShadow: i === slideIndex ? '0 0 8px rgba(255,255,255,0.3)' : 'none',
+                  }}
+                />
+              </button>
             ))}
           </div>
         </div>
