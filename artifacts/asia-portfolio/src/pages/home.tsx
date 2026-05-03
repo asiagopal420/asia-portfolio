@@ -2,6 +2,15 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
+interface Project {
+  title: string;
+  category: string;
+  summary: string;
+  tools: string[];
+  details: string;
+  highlights: string[];
+}
+
 /* ── Reveal hook ─────────────────────────────────────────────────────────── */
 function useReveal(threshold = 0.12) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,7 +29,7 @@ function useReveal(threshold = 0.12) {
 }
 
 /* ── Staggered children hook ─────────────────────────────────────────────── */
-function useStagger(count: number, threshold = 0.1) {
+function useStagger(_count: number, threshold = 0.1) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -37,6 +46,108 @@ function useStagger(count: number, threshold = 0.1) {
   return { ref, visible, delay };
 }
 
+/* ── Project Modal ───────────────────────────────────────────────────────── */
+function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const [closing, setClosing] = useState(false);
+
+  const close = useCallback(() => {
+    setClosing(true);
+    setTimeout(onClose, 220);
+  }, [onClose]);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', handler);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handler);
+      document.body.style.overflow = '';
+    };
+  }, [close]);
+
+  return (
+    <div
+      className={`modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 ${closing ? 'closing' : ''}`}
+      style={{ backgroundColor: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+      onClick={close}
+    >
+      <div
+        className={`modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/10 bg-neutral-900 shadow-[0_40px_120px_rgba(0,0,0,0.8)] ${closing ? 'closing' : ''}`}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Close button */}
+        <button
+          onClick={close}
+          className="absolute right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+
+        {/* Placeholder image area */}
+        <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-t-[2rem] border-b border-white/10 bg-neutral-950">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.12),transparent_40%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_35%)]" />
+          <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/8 to-transparent" />
+          <span className="relative text-sm text-white/25">Future image or video preview</span>
+        </div>
+
+        {/* Content */}
+        <div className="p-7 md:p-9">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">
+              {project.category}
+            </span>
+          </div>
+
+          <h2 className="mt-4 text-2xl font-semibold md:text-3xl">{project.title}</h2>
+          <p className="mt-4 text-sm leading-7 text-white/70">{project.details}</p>
+
+          {/* Highlights */}
+          <div className="mt-6">
+            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">What it does</p>
+            <ul className="space-y-2">
+              {project.highlights.map(h => (
+                <li key={h} className="flex items-start gap-3 text-sm text-white/70">
+                  <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-[10px] text-emerald-300">✓</span>
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Tools */}
+          <div className="mt-6">
+            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-white/40">Tech stack</p>
+            <div className="flex flex-wrap gap-2">
+              {project.tools.map(t => (
+                <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.13] hover:text-white">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* CTA */}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              onClick={() => { close(); setTimeout(() => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }, 260); }}
+              className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,255,255,0.18)] active:scale-[0.97]"
+            >
+              Start a Similar Project
+            </button>
+            <button
+              onClick={close}
+              className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── Main component ──────────────────────────────────────────────────────── */
 export default function Home() {
   const scrollTo = (id: string) => {
@@ -47,6 +158,12 @@ export default function Home() {
   const [form, setForm] = useState({ name: '', email: '', projectType: '', budget: '', message: '' });
   const [formState, setFormState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+
+  /* Modal state */
+  const [modalProject, setModalProject] = useState<Project | null>(null);
+
+  const openModal = (project: Project) => setModalProject(project);
+  const closeModal = useCallback(() => setModalProject(null), []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -94,24 +211,48 @@ export default function Home() {
   const contactLeft     = useReveal();
   const contactRight    = useReveal(0.08);
 
-  const bestWorkProjects = [
+  const bestWorkProjects: Project[] = [
     {
       title: 'Lead Generation Automation System',
       category: 'Automation',
       summary: 'An automation workflow designed to capture leads, qualify them, and route them into a CRM with follow-up steps.',
       tools: ['n8n','Zapier','OpenAI','Webhook','CRM'],
+      details: 'This system captures inbound leads from multiple sources — web forms, landing pages, and social channels — then qualifies them using AI scoring and routes the best ones directly into your CRM with automated follow-up sequences.',
+      highlights: [
+        'Multi-channel lead capture from web forms and APIs',
+        'AI-powered lead scoring and qualification',
+        'Automatic CRM record creation and tagging',
+        'Triggered email follow-up sequences',
+        'Slack or email alerts for high-priority leads',
+      ],
     },
     {
       title: 'Customer Support AI RAG Assistant',
       category: 'RAG / Chatbot',
       summary: 'A knowledge-based AI assistant concept for answering customer questions using company documents and smart retrieval.',
       tools: ['OpenAI','RAG','Langflow','Vector DB','API'],
+      details: 'A Retrieval-Augmented Generation assistant that ingests your company knowledge base — docs, FAQs, policies — and provides instant, accurate answers to customer questions with citation references from source documents.',
+      highlights: [
+        'Ingests PDFs, docs, and web pages into a vector database',
+        'Semantic search for accurate context retrieval',
+        'GPT-powered responses grounded in your own content',
+        'Fallback to human handoff when confidence is low',
+        'Embeddable widget for your website or helpdesk',
+      ],
     },
     {
       title: 'Invoice and CRM Automation Workflow',
       category: 'CRM',
       summary: 'A workflow concept for handling invoices, updating CRM records, and triggering business notifications automatically.',
       tools: ['n8n','CRM','Email','Webhook','Automation'],
+      details: 'Eliminates manual data entry by connecting your invoicing tool to your CRM. When a deal closes, invoices are created automatically, CRM records are updated, and your team gets notified — all without lifting a finger.',
+      highlights: [
+        'Auto-generates invoices on deal close',
+        'Syncs payment status back to CRM records',
+        'Sends payment reminders on a schedule',
+        'Internal Slack/email notifications for the team',
+        'Logs all activity in a central audit trail',
+      ],
     },
   ];
 
@@ -133,6 +274,11 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
 
+      {/* ── Modal ──────────────────────────────────────────────────────────── */}
+      {modalProject && (
+        <ProjectModal project={modalProject} onClose={closeModal} />
+      )}
+
       {/* ── Navigation ─────────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -149,8 +295,6 @@ export default function Home() {
       <section id="home" className="relative overflow-hidden px-6 py-24 md:py-32">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_25%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
-
-          {/* Left copy — staggered hero entrance */}
           <div>
             <div className="hero-item mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: '0.1s' }}>
               AI Agent Developer
@@ -165,7 +309,7 @@ export default function Home() {
               <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.04] active:scale-[0.98]">
                 View Best Work
               </button>
-              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/8 hover:scale-[1.02]">
+              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08] hover:scale-[1.02]">
                 Contact Me
               </button>
             </div>
@@ -244,15 +388,21 @@ export default function Home() {
             {bestWorkProjects.map((project, i) => (
               <article
                 key={project.title}
-                className={`reveal-scale group rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] ${bestWorkStagger.visible ? 'visible' : ''}`}
+                onClick={() => openModal(project)}
+                className={`reveal-scale group cursor-pointer rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] hover:border-white/20 ${bestWorkStagger.visible ? 'visible' : ''}`}
                 style={bestWorkStagger.delay(i)}
               >
-                {/* Placeholder image area with shimmer */}
+                {/* Placeholder image */}
                 <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-neutral-900">
                   <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-white/[0.02]" />
                   <span className="relative z-10 text-sm text-white/30">Future image or video preview</span>
-                  {/* Animated corner accent */}
                   <div className="absolute right-0 top-0 h-32 w-32 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/5 to-transparent" />
+                  {/* "Click to view" hint on hover */}
+                  <div className="absolute inset-0 flex items-center justify-center rounded-[1.5rem] bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
+                    <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm">
+                      View Details
+                    </span>
+                  </div>
                 </div>
                 <div className="mt-6">
                   <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
@@ -263,7 +413,10 @@ export default function Home() {
                       <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.12] hover:text-white">{t}</span>
                     ))}
                   </div>
-                  <button className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]">
+                  <button
+                    onClick={e => { e.stopPropagation(); openModal(project); }}
+                    className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]"
+                  >
                     View Case Study
                   </button>
                 </div>
@@ -323,13 +476,8 @@ export default function Home() {
             <h3 className="text-xl font-semibold">Core Skills</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/70">
               {[
-                'AI Automation',
-                'n8n and Zapier Workflows',
-                'AI Chatbots',
-                'RAG Assistants',
-                'API and Webhook Integrations',
-                'CRM and Lead Automation',
-                'Content and Business Process Automation',
+                'AI Automation','n8n and Zapier Workflows','AI Chatbots','RAG Assistants',
+                'API and Webhook Integrations','CRM and Lead Automation','Content and Business Process Automation',
               ].map((skill, i) => (
                 <li
                   key={skill}
@@ -410,68 +558,29 @@ export default function Home() {
               asiagopal420@gmail.com
             </a>
           </div>
-
           <div ref={contactRight.ref} className={`reveal-right ${contactRight.visible ? 'visible' : ''}`}>
             {formState === 'success' ? (
               <div className="flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/5 p-10 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl shadow-[0_0_40px_rgba(16,185,129,0.2)]">
-                  ✓
-                </div>
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl shadow-[0_0_40px_rgba(16,185,129,0.2)]">✓</div>
                 <h3 className="mt-6 text-2xl font-semibold">Message Sent</h3>
-                <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">
-                  Thank you for reaching out. I've received your message and will get back to you within 24 hours.
-                </p>
-                <button
-                  onClick={() => setFormState('idle')}
-                  className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-                >
+                <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">Thank you for reaching out. I've received your message and will get back to you within 24 hours.</p>
+                <button onClick={() => setFormState('idle')} className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white">
                   Send another message
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <input
-                    name="name" value={form.name} onChange={handleChange}
-                    disabled={formState === 'loading'}
-                    className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
-                    placeholder="Name"
-                  />
-                  <input
-                    name="email" type="email" value={form.email} onChange={handleChange}
-                    disabled={formState === 'loading'}
-                    className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
-                    placeholder="Email"
-                  />
+                  <input name="name" value={form.name} onChange={handleChange} disabled={formState === 'loading'} className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50" placeholder="Name" />
+                  <input name="email" type="email" value={form.email} onChange={handleChange} disabled={formState === 'loading'} className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50" placeholder="Email" />
                 </div>
-                <input
-                  name="projectType" value={form.projectType} onChange={handleChange}
-                  disabled={formState === 'loading'}
-                  className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
-                  placeholder="Project Type (e.g. AI Chatbot, CRM Automation)"
-                />
-                <input
-                  name="budget" value={form.budget} onChange={handleChange}
-                  disabled={formState === 'loading'}
-                  className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
-                  placeholder="Budget (e.g. $500–$1,000)"
-                />
-                <textarea
-                  name="message" value={form.message} onChange={handleChange}
-                  disabled={formState === 'loading'}
-                  className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
-                  placeholder="Tell me about your project"
-                />
+                <input name="projectType" value={form.projectType} onChange={handleChange} disabled={formState === 'loading'} className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50" placeholder="Project Type (e.g. AI Chatbot, CRM Automation)" />
+                <input name="budget" value={form.budget} onChange={handleChange} disabled={formState === 'loading'} className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50" placeholder="Budget (e.g. $500–$1,000)" />
+                <textarea name="message" value={form.message} onChange={handleChange} disabled={formState === 'loading'} className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50" placeholder="Tell me about your project" />
                 {formState === 'error' && errorMsg && (
-                  <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                    {errorMsg}
-                  </p>
+                  <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">{errorMsg}</p>
                 )}
-                <button
-                  type="submit"
-                  disabled={formState === 'loading'}
-                  className="mt-4 w-full rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
-                >
+                <button type="submit" disabled={formState === 'loading'} className="mt-4 w-full rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100">
                   {formState === 'loading' ? 'Sending…' : 'Send Message'}
                 </button>
               </form>

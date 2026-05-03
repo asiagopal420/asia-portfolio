@@ -70,8 +70,33 @@
   animation: heroFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ── Card shimmer on hover ───────────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position: 200% center; }
+/* ── Modal backdrop ──────────────────────────────────── */
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes backdropOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.93) translateY(24px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to   { opacity: 0; transform: scale(0.93) translateY(24px); }
+}
+
+.modal-backdrop {
+  animation: backdropIn 0.25s ease both;
+}
+.modal-backdrop.closing {
+  animation: backdropOut 0.22s ease both;
+}
+.modal-panel {
+  animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.modal-panel.closing {
+  animation: modalOut 0.22s cubic-bezier(0.4, 0, 1, 1) both;
 }
