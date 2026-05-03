@@ -186,7 +186,7 @@ export default function Home() {
   const featureStagger  = useStagger(4);
   const bestWorkReveal  = useReveal(0.06);
   const allWorkHead     = useReveal();
-  const allWorkStagger  = useStagger(12, 0.06);
+  const allWorkStagger  = useStagger(14, 0.06);
   const aboutLeft       = useReveal();
   const aboutRight      = useReveal(0.08);
   const servicesHead    = useReveal();
@@ -352,6 +352,20 @@ export default function Home() {
         'Flags anomalies or missing data for human review',
       ],
     },
+    {
+      title: 'Appointment Scheduling Automation',
+      category: 'Automation',
+      summary: 'A smart booking system that handles appointment requests, sends reminders, and reschedules automatically without any manual input.',
+      tools: ['n8n','Calendly','OpenAI','Email','Webhook'],
+      details: 'Replaces manual back-and-forth booking by letting clients self-schedule from a live availability calendar. The system sends branded confirmation and reminder emails, handles rescheduling requests automatically, and syncs every booking back to your CRM with client notes.',
+      highlights: [
+        'Client self-service booking from live calendar availability',
+        'Branded confirmation email sent instantly on booking',
+        'Automated 24-hour and 1-hour reminder messages',
+        'AI-handled rescheduling without human intervention',
+        'All bookings and notes synced to CRM automatically',
+      ],
+    },
   ];
 
   const TOTAL = bestWorkProjects.length;
@@ -406,6 +420,8 @@ export default function Home() {
     'Real Estate Lead Qualification Bot',
     'AI Document Processing Pipeline',
     'Appointment Scheduling Automation',
+    'Competitor Intelligence Monitoring System',
+    'AI-Powered Sales Proposal Generator',
   ];
 
   const services = [
