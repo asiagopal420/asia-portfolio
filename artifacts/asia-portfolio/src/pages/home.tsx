@@ -186,7 +186,7 @@ export default function Home() {
   const featureStagger  = useStagger(4);
   const bestWorkReveal  = useReveal(0.06);
   const allWorkHead     = useReveal();
-  const allWorkStagger  = useStagger(6, 0.06);
+  const allWorkStagger  = useStagger(12, 0.06);
   const aboutLeft       = useReveal();
   const aboutRight      = useReveal(0.08);
   const servicesHead    = useReveal();
@@ -282,6 +282,76 @@ export default function Home() {
         'Modular design — add or swap agents easily',
       ],
     },
+    {
+      title: 'Voice AI Customer Service Bot',
+      category: 'AI Voice',
+      summary: 'An AI-powered voice bot that handles inbound customer calls, answers FAQs, and routes complex queries to human agents.',
+      tools: ['Vapi','OpenAI','Twilio','Webhook','CRM'],
+      details: 'A voice-first AI assistant integrated with your phone system. It handles inbound calls 24/7, answers common questions using your knowledge base, captures caller details, and transfers high-priority or complex calls to the right human agent — all logged in your CRM.',
+      highlights: [
+        'Natural language voice conversation with GPT',
+        'Answers FAQs from your knowledge base in real time',
+        'Captures caller name, intent, and contact info',
+        'Intelligent routing to human agents when needed',
+        'All calls logged and summarized in CRM automatically',
+      ],
+    },
+    {
+      title: 'E-Commerce Order Processing Automation',
+      category: 'Automation',
+      summary: 'An end-to-end order workflow that processes payments, updates inventory, sends confirmations, and triggers fulfilment.',
+      tools: ['n8n','Shopify','Stripe','Email','Webhook'],
+      details: 'Automates the full e-commerce order cycle — from payment confirmation to fulfilment trigger. When an order is placed, inventory updates instantly, a branded confirmation email is sent to the customer, and the fulfilment team is notified with packing details.',
+      highlights: [
+        'Real-time inventory sync on every order',
+        'Branded order confirmation and shipping emails',
+        'Fulfilment team notifications with order details',
+        'Failed payment retry and customer alert flow',
+        'Daily sales summary report sent to the owner',
+      ],
+    },
+    {
+      title: 'HR Onboarding Automation System',
+      category: 'HR Automation',
+      summary: 'A complete new-hire onboarding pipeline that provisions accounts, sends welcome packs, and schedules check-ins automatically.',
+      tools: ['n8n','Google Workspace','Slack','Email','CRM'],
+      details: 'Triggered the moment HR marks a hire as confirmed, this system provisions their email and tools, sends a personalised welcome message with key resources, schedules their first-week check-ins, and notifies the team — saving HR hours of manual setup per hire.',
+      highlights: [
+        'Auto-provisions email, Slack, and tool access',
+        'Sends personalised welcome email with role resources',
+        'Schedules day-1, week-1, and month-1 check-ins',
+        'Notifies the team and manager via Slack',
+        'Logs all onboarding steps in HR system',
+      ],
+    },
+    {
+      title: 'Real Estate Lead Qualification Bot',
+      category: 'RAG / Chatbot',
+      summary: 'A conversational AI that qualifies property enquiries, books viewings, and routes hot leads to agents automatically.',
+      tools: ['OpenAI','Langflow','CRM','Calendar','Webhook'],
+      details: 'A chatbot embedded on real estate listing pages that chats with prospective buyers or renters, qualifies their budget and requirements, answers property questions from the listing data, and books viewings directly into the agent\'s calendar — all without manual intervention.',
+      highlights: [
+        'Conversational qualification of buyer budget and needs',
+        'Answers property questions from live listing data',
+        'Books viewings into agent calendars automatically',
+        'Routes qualified leads to agents with full context',
+        'Sends follow-up summaries to both buyer and agent',
+      ],
+    },
+    {
+      title: 'AI Document Processing Pipeline',
+      category: 'AI Automation',
+      summary: 'An intelligent pipeline that reads, extracts, classifies, and routes documents like invoices, contracts, and forms automatically.',
+      tools: ['OpenAI','n8n','Google Drive','Webhook','Airtable'],
+      details: 'Watches a shared folder for incoming documents — invoices, contracts, or intake forms — and uses AI to extract key data fields, classify the document type, validate the data, and route it to the right system or team member with a structured summary.',
+      highlights: [
+        'Auto-detects document type and extracts key fields',
+        'Validates extracted data against business rules',
+        'Routes to the right person or system automatically',
+        'Stores structured data in Airtable or CRM',
+        'Flags anomalies or missing data for human review',
+      ],
+    },
   ];
 
   const TOTAL = bestWorkProjects.length;
@@ -327,9 +397,15 @@ export default function Home() {
     'Lead Generation Automation System',
     'Customer Support AI RAG Assistant',
     'Invoice and CRM Automation Workflow',
-    'Social Media Content Automation',
-    'AI Email Marketing System',
+    'Social Media Content Automation Pipeline',
+    'AI Email Marketing Personalization System',
     'Multi-Agent Business Intelligence Bot',
+    'Voice AI Customer Service Bot',
+    'E-Commerce Order Processing Automation',
+    'HR Onboarding Automation System',
+    'Real Estate Lead Qualification Bot',
+    'AI Document Processing Pipeline',
+    'Appointment Scheduling Automation',
   ];
 
   const services = [
