@@ -1,7 +1,47 @@
+import { useState } from 'react';
+
+type FormState = 'idle' | 'loading' | 'success' | 'error';
+
 export default function Home() {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const [form, setForm] = useState({ name: '', email: '', projectType: '', budget: '', message: '' });
+  const [formState, setFormState] = useState<FormState>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { name, email, projectType, budget, message } = form;
+    if (!name || !email || !projectType || !budget || !message) {
+      setErrorMsg('Please fill in all fields before sending.');
+      setFormState('error');
+      return;
+    }
+    setFormState('loading');
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, projectType, budget, message }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(data.error ?? 'Something went wrong.');
+      }
+      setFormState('success');
+      setForm({ name: '', email: '', projectType: '', budget: '', message: '' });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setFormState('error');
+    }
   };
 
   return (
