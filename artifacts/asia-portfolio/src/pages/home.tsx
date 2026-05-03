@@ -94,12 +94,6 @@ function BestWorkCard({ project, idx, onOpen }: { project: Project; idx: number;
             </li>
           ))}
         </ul>
-        <button
-          onClick={() => onOpen(project)}
-          className="mt-5 w-full rounded-xl border border-white/10 py-2.5 text-sm font-medium text-white/70 transition hover:border-white/25 hover:bg-white/[0.05] hover:text-white"
-        >
-          View Details →
-        </button>
       </div>
     </div>
   );
