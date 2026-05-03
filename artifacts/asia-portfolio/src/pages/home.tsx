@@ -350,18 +350,81 @@ export default function Home() {
               asiagopal420@gmail.com
             </a>
           </div>
-          <form className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <input className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Name" />
-              <input className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Email" />
+          {formState === 'success' ? (
+            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/5 p-10 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl">
+                ✓
+              </div>
+              <h3 className="mt-6 text-2xl font-semibold">Message Sent</h3>
+              <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">
+                Thank you for reaching out. I've received your message and will get back to you within 24 hours.
+              </p>
+              <button
+                onClick={() => setFormState('idle')}
+                className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+              >
+                Send another message
+              </button>
             </div>
-            <input className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Project Type" />
-            <input className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Budget" />
-            <textarea className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Tell me about your project" />
-            <button type="submit" className="mt-4 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.01]">
-              Send Message
-            </button>
-          </form>
+          ) : (
+            <form onSubmit={handleSubmit} className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  disabled={formState === 'loading'}
+                  className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
+                  placeholder="Name"
+                />
+                <input
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  disabled={formState === 'loading'}
+                  className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
+                  placeholder="Email"
+                />
+              </div>
+              <input
+                name="projectType"
+                value={form.projectType}
+                onChange={handleChange}
+                disabled={formState === 'loading'}
+                className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
+                placeholder="Project Type (e.g. AI Chatbot, CRM Automation)"
+              />
+              <input
+                name="budget"
+                value={form.budget}
+                onChange={handleChange}
+                disabled={formState === 'loading'}
+                className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
+                placeholder="Budget (e.g. $500–$1,000)"
+              />
+              <textarea
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                disabled={formState === 'loading'}
+                className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
+                placeholder="Tell me about your project"
+              />
+              {formState === 'error' && errorMsg && (
+                <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                  {errorMsg}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={formState === 'loading'}
+                className="mt-4 w-full rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+              >
+                {formState === 'loading' ? 'Sending…' : 'Send Message'}
+              </button>
+            </form>
+          )}
         </div>
       </section>
 
