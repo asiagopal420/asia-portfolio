@@ -706,48 +706,45 @@ export default function Home() {
             <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
 
-          {/* 3D stage with side arrows */}
-          <div className="flex items-center gap-4">
-            {/* Left arrow */}
+          {/* 3D stage — arrows overlaid on card */}
+          <div className="relative" style={{ perspective: '1100px', perspectiveOrigin: '50% 35%' }}>
+            {animDir !== 'idle' && (
+              <div
+                className={`absolute inset-0 z-10 ${animDir === 'next' ? 'card-throw-left' : 'card-throw-right'}`}
+                style={{ pointerEvents: 'none' }}
+              >
+                <BestWorkCard project={bestWorkProjects[slideIndex]} idx={slideIndex} onOpen={openModal} />
+              </div>
+            )}
+            <div className={`relative z-20 ${animDir === 'next' ? 'card-come-right' : animDir === 'prev' ? 'card-come-left' : ''}`}>
+              <BestWorkCard
+                project={bestWorkProjects[nextIdx !== null ? nextIdx : slideIndex]}
+                idx={nextIdx !== null ? nextIdx : slideIndex}
+                onOpen={openModal}
+              />
+            </div>
+
+            {/* Left arrow — overlaid */}
             <button
               onClick={prevSlide}
               disabled={slideIndex === 0 || animDir !== 'idle'}
               aria-label="Previous"
-              className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="absolute left-4 top-1/2 z-30 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur-sm border border-white/10 transition hover:bg-black/80 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
 
-            {/* Card stage */}
-            <div className="relative flex-1" style={{ perspective: '1100px', perspectiveOrigin: '50% 35%' }}>
-              {animDir !== 'idle' && (
-                <div
-                  className={`absolute inset-0 z-10 ${animDir === 'next' ? 'card-throw-left' : 'card-throw-right'}`}
-                  style={{ pointerEvents: 'none' }}
-                >
-                  <BestWorkCard project={bestWorkProjects[slideIndex]} idx={slideIndex} onOpen={openModal} />
-                </div>
-              )}
-              <div className={`relative z-20 ${animDir === 'next' ? 'card-come-right' : animDir === 'prev' ? 'card-come-left' : ''}`}>
-                <BestWorkCard
-                  project={bestWorkProjects[nextIdx !== null ? nextIdx : slideIndex]}
-                  idx={nextIdx !== null ? nextIdx : slideIndex}
-                  onOpen={openModal}
-                />
-              </div>
-            </div>
-
-            {/* Right arrow */}
+            {/* Right arrow — overlaid */}
             <button
               onClick={nextSlide}
               disabled={slideIndex === TOTAL - 1 || animDir !== 'idle'}
               aria-label="Next"
-              className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="absolute right-4 top-1/2 z-30 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white shadow-lg backdrop-blur-sm border border-white/10 transition hover:bg-black/80 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
           </div>
