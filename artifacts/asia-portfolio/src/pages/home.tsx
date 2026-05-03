@@ -49,43 +49,35 @@ function useStagger(_count: number, threshold = 0.1) {
 /* ── Best Work Card ──────────────────────────────────────────────────────── */
 function BestWorkCard({ project, idx, onOpen }: { project: Project; idx: number; onOpen: (p: Project) => void }) {
   return (
-    <div className="grid overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-[0_40px_100px_rgba(0,0,0,0.55)] lg:grid-cols-2">
-      {/* Left — visual */}
-      <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-neutral-900 lg:min-h-[480px]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.22),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.15),transparent_38%)]" />
-        <div className="absolute right-0 top-0 h-56 w-56 rounded-bl-[5rem] bg-gradient-to-bl from-emerald-400/[0.14] to-transparent" />
-        <div className="absolute bottom-0 left-0 h-40 w-40 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.1] to-transparent" />
-        <div className="absolute left-5 top-3 select-none text-[100px] font-black leading-none tracking-tighter text-white/[0.04]">
+    <div className="mx-auto w-full max-w-[520px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
+      {/* Square image area */}
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-neutral-900">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.25),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.18),transparent_40%)]" />
+        <div className="absolute right-0 top-0 h-40 w-40 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/[0.16] to-transparent" />
+        <div className="absolute bottom-0 left-0 h-28 w-28 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.12] to-transparent" />
+        <div className="absolute left-4 top-2 select-none text-[88px] font-black leading-none tracking-tighter text-white/[0.045]">
           {String(idx + 1).padStart(2, '0')}
         </div>
-        <span className="relative z-10 text-sm text-white/20">Future image or video preview</span>
+        <span className="relative z-10 text-xs text-white/20">Future image or video preview</span>
         <div
-          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/30 hover:opacity-100"
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/35 hover:opacity-100"
           onClick={() => onOpen(project)}
         >
-          <span className="rounded-full border border-white/25 bg-white/12 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
+          <span className="rounded-full border border-white/25 bg-white/10 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
         </div>
       </div>
-      {/* Right — info */}
-      <div className="flex flex-col justify-center p-8 lg:p-12">
-        <span className="inline-flex w-fit rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/55">
-          {project.category}
-        </span>
-        <h3 className="mt-5 text-2xl font-semibold leading-snug md:text-3xl">{project.title}</h3>
-        <p className="mt-4 text-sm leading-7 text-white/60">{project.summary}</p>
-        <ul className="mt-6 space-y-2">
-          {project.highlights.map(h => (
-            <li key={h} className="flex items-start gap-3 text-sm text-white/65">
-              <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/[0.12] text-[9px] text-emerald-300">✓</span>
-              {h}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 flex flex-wrap gap-2">
-          {project.tools.map(t => (
-            <span key={t} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-white/65 transition hover:bg-white/[0.13] hover:text-white">{t}</span>
-          ))}
+      {/* Info below */}
+      <div className="p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/55">{project.category}</span>
+          <div className="flex flex-wrap gap-1">
+            {project.tools.slice(0, 3).map(t => (
+              <span key={t} className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-white/50">{t}</span>
+            ))}
+          </div>
         </div>
+        <h3 className="mt-4 text-xl font-semibold leading-snug">{project.title}</h3>
+        <p className="mt-2 text-sm leading-6 text-white/55 line-clamp-2">{project.summary}</p>
       </div>
     </div>
   );
