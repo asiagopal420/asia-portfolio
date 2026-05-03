@@ -1,7 +1,43 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
+/* ── Reveal hook ─────────────────────────────────────────────────────────── */
+function useReveal(threshold = 0.12) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [threshold]);
+  return { ref, visible };
+}
+
+/* ── Staggered children hook ─────────────────────────────────────────────── */
+function useStagger(count: number, threshold = 0.1) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [threshold]);
+  const delay = useCallback((i: number) => ({ transitionDelay: visible ? `${i * 0.08}s` : '0s' }), [visible]);
+  return { ref, visible, delay };
+}
+
+/* ── Main component ──────────────────────────────────────────────────────── */
 export default function Home() {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -44,116 +80,152 @@ export default function Home() {
     }
   };
 
+  /* Section reveal refs */
+  const featureStagger  = useStagger(4);
+  const bestWorkStagger = useStagger(3, 0.08);
+  const allWorkHead     = useReveal();
+  const allWorkStagger  = useStagger(6, 0.06);
+  const aboutLeft       = useReveal();
+  const aboutRight      = useReveal(0.08);
+  const servicesHead    = useReveal();
+  const servicesStagger = useStagger(10, 0.06);
+  const processReveal   = useReveal();
+  const processStagger  = useStagger(4);
+  const contactLeft     = useReveal();
+  const contactRight    = useReveal(0.08);
+
+  const bestWorkProjects = [
+    {
+      title: 'Lead Generation Automation System',
+      category: 'Automation',
+      summary: 'An automation workflow designed to capture leads, qualify them, and route them into a CRM with follow-up steps.',
+      tools: ['n8n','Zapier','OpenAI','Webhook','CRM'],
+    },
+    {
+      title: 'Customer Support AI RAG Assistant',
+      category: 'RAG / Chatbot',
+      summary: 'A knowledge-based AI assistant concept for answering customer questions using company documents and smart retrieval.',
+      tools: ['OpenAI','RAG','Langflow','Vector DB','API'],
+    },
+    {
+      title: 'Invoice and CRM Automation Workflow',
+      category: 'CRM',
+      summary: 'A workflow concept for handling invoices, updating CRM records, and triggering business notifications automatically.',
+      tools: ['n8n','CRM','Email','Webhook','Automation'],
+    },
+  ];
+
+  const allWorkProjects = [
+    'Lead Generation Automation System',
+    'Customer Support AI RAG Assistant',
+    'Invoice and CRM Automation Workflow',
+    'Social Media Content Automation',
+    'Email Follow-up Workflow',
+    'Business Process Automation',
+  ];
+
+  const services = [
+    'AI Workflow Automation','n8n Automation','Zapier Automation',
+    'AI Chatbot Development','RAG Knowledge Assistant','Lead Generation Automation',
+    'CRM Automation','Email Automation','Content Automation','Business Process Automation',
+  ];
+
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
 
-      {/* Navigation */}
+      {/* ── Navigation ─────────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <span className="text-lg font-semibold tracking-wide">Asia Sen</span>
           <div className="hidden gap-6 text-sm text-white/80 md:flex">
             {[['Home','home'],['Best Work','best-work'],['All Work','all-work'],['About','about'],['Services','services'],['Contact','contact']].map(([label, id]) => (
-              <button key={id} onClick={() => scrollTo(id)} className="hover:text-white transition-colors">{label}</button>
+              <button key={id} onClick={() => scrollTo(id)} className="transition-colors hover:text-white">{label}</button>
             ))}
           </div>
         </div>
       </nav>
 
-      {/* Hero */}
+      {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section id="home" className="relative overflow-hidden px-6 py-24 md:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_25%)]"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_25%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
+
+          {/* Left copy — staggered hero entrance */}
           <div>
-            <div className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70">
+            <div className="hero-item mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70" style={{ animationDelay: '0.1s' }}>
               AI Agent Developer
             </div>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">
+            <h1 className="hero-item max-w-3xl text-4xl font-semibold leading-tight md:text-6xl" style={{ animationDelay: '0.22s' }}>
               I Build AI Automation Systems That Save Time and Grow Businesses
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-white/70 md:text-lg">
+            <p className="hero-item mt-6 max-w-2xl text-base leading-7 text-white/70 md:text-lg" style={{ animationDelay: '0.36s' }}>
               I help businesses automate workflows using n8n, Zapier, AI agents, chatbots, APIs, webhooks, CRM systems, and smart process automation.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.02]">
+            <div className="hero-item mt-8 flex flex-wrap gap-4" style={{ animationDelay: '0.48s' }}>
+              <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.04] active:scale-[0.98]">
                 View Best Work
               </button>
-              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5">
+              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/8 hover:scale-[1.02]">
                 Contact Me
               </button>
             </div>
-            <div className="mt-12">
+            <div className="hero-item mt-12" style={{ animationDelay: '0.6s' }}>
               <p className="mb-4 text-center text-xs uppercase tracking-[0.3em] text-white/50">I Work With</p>
               <div className="flex flex-wrap items-center justify-center gap-6 rounded-xl border border-white/10 bg-white/5 px-6 py-4 md:justify-start">
                 {['n8n','Zapier','OpenAI','LangChain','Langflow','Vector DB','Webhook','CRM'].map(t => (
-                  <span key={t} className="text-sm text-white/70">{t}</span>
+                  <span key={t} className="text-sm text-white/70 transition hover:text-white">{t}</span>
                 ))}
               </div>
             </div>
           </div>
 
           {/* AI Agent Diagram */}
-          <div className="relative hidden min-h-[420px] md:block">
-            <div className="absolute inset-0 rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl"></div>
-
-            {/* Input box */}
-            <div className="absolute left-10 top-12 flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-400/20 bg-cyan-400/10 text-sm font-semibold text-cyan-300 shadow-[0_0_40px_rgba(34,211,238,0.12)] animate-pulse">
-              Input
-            </div>
-
-            {/* Output box */}
-            <div className="absolute right-10 top-12 flex h-20 w-20 items-center justify-center rounded-3xl border border-violet-400/20 bg-violet-400/10 text-sm font-semibold text-violet-300 shadow-[0_0_40px_rgba(167,139,250,0.12)] animate-pulse">
-              Output
-            </div>
-
-            {/* Center circle */}
+          <div className="hero-item relative hidden min-h-[420px] md:block" style={{ animationDelay: '0.3s' }}>
+            <div className="absolute inset-0 rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl" />
+            <div className="absolute left-10 top-12 flex h-20 w-20 animate-pulse items-center justify-center rounded-3xl border border-cyan-400/20 bg-cyan-400/10 text-sm font-semibold text-cyan-300 shadow-[0_0_40px_rgba(34,211,238,0.12)]">Input</div>
+            <div className="absolute right-10 top-12 flex h-20 w-20 animate-pulse items-center justify-center rounded-3xl border border-violet-400/20 bg-violet-400/10 text-sm font-semibold text-violet-300 shadow-[0_0_40px_rgba(167,139,250,0.12)]">Output</div>
             <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-center shadow-[0_0_60px_rgba(16,185,129,0.18)]">
               <div>
                 <p className="text-xs uppercase tracking-[0.25em] text-emerald-300/70">AI AGENT</p>
                 <p className="mt-2 text-lg font-semibold text-white">Processing</p>
               </div>
             </div>
-
-            {/* Left line (Input → Center) */}
             <div className="absolute left-[110px] top-[88px] h-px w-[calc(50%-128px)] overflow-hidden bg-white/10">
-              <div className="h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+              <div className="h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-cyan-300 to-transparent" />
             </div>
-
-            {/* Right line (Center → Output) */}
             <div className="absolute right-[110px] top-[88px] h-px w-[calc(50%-128px)] overflow-hidden bg-white/10">
-              <div className="ml-auto h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-violet-300 to-transparent"></div>
+              <div className="ml-auto h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-violet-300 to-transparent" />
             </div>
-
-            {/* Vertical line (Center → Bottom cards) */}
             <div className="absolute left-1/2 top-[110px] h-[calc(50%-38px)] w-px -translate-x-1/2 overflow-hidden bg-white/10">
-              <div className="h-20 w-full animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-b from-transparent via-emerald-300 to-transparent"></div>
+              <div className="h-20 w-full animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-b from-transparent via-emerald-300 to-transparent" />
             </div>
-
-            {/* Bottom 3 cards */}
             <div className="absolute bottom-12 left-10 right-10 grid grid-cols-3 gap-4">
               {[['Collect','APIs • Webhooks'],['Analyze','AI • RAG • Logic'],['Automate','CRM • Email • Ops']].map(([title, sub]) => (
-                <div key={title} className="rounded-2xl border border-white/10 bg-black/20 p-4 backdrop-blur-sm">
+                <div key={title} className="rounded-2xl border border-white/10 bg-black/20 p-4 backdrop-blur-sm transition hover:bg-white/5">
                   <div className="text-sm font-semibold text-white">{title}</div>
                   <div className="mt-1 text-xs text-white/55">{sub}</div>
                 </div>
               ))}
             </div>
-
-            {/* Radial glow overlay */}
-            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.06),transparent_30%)]"></div>
+            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.06),transparent_30%)]" />
           </div>
         </div>
       </section>
 
-      {/* Feature bar */}
+      {/* ── Feature bar ────────────────────────────────────────────────── */}
       <section className="px-6 py-10">
-        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-4">
+        <div ref={featureStagger.ref} className="mx-auto grid max-w-7xl gap-6 md:grid-cols-4">
           {[
             ['AI Automation','Smart workflows for modern businesses'],
             ['Client-Focused','Built to solve real business problems'],
             ['Future-Ready','Easy to expand with case studies and demos'],
             ['Premium Design','Modern visual style with scalable structure'],
-          ].map(([title, desc]) => (
-            <div key={title} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+          ].map(([title, desc], i) => (
+            <div
+              key={title}
+              className={`reveal-scale rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.08] hover:shadow-[0_0_30px_rgba(255,255,255,0.04)] ${featureStagger.visible ? 'visible' : ''}`}
+              style={featureStagger.delay(i)}
+            >
               <h3 className="text-lg font-semibold">{title}</h3>
               <p className="mt-2 text-sm leading-6 text-white/65">{desc}</p>
             </div>
@@ -161,50 +233,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Best Work */}
+      {/* ── Best Work ──────────────────────────────────────────────────── */}
       <section id="best-work" className="px-6 py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 flex items-end justify-between gap-6">
-            <div>
-              <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
-            </div>
-            <a href="#all-work" className="text-sm text-white/70 hover:text-white">View all work</a>
+            <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
+            <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {[
-              {
-                title: 'Lead Generation Automation System',
-                category: 'Automation',
-                summary: 'An automation workflow designed to capture leads, qualify them, and route them into a CRM with follow-up steps.',
-                tools: ['n8n','Zapier','OpenAI','Webhook','CRM'],
-              },
-              {
-                title: 'Customer Support AI RAG Assistant',
-                category: 'RAG / Chatbot',
-                summary: 'A knowledge-based AI assistant concept for answering customer questions using company documents and smart retrieval.',
-                tools: ['OpenAI','RAG','Langflow','Vector DB','API'],
-              },
-              {
-                title: 'Invoice and CRM Automation Workflow',
-                category: 'CRM',
-                summary: 'A workflow concept for handling invoices, updating CRM records, and triggering business notifications automatically.',
-                tools: ['n8n','CRM','Email','Webhook','Automation'],
-              },
-            ].map(project => (
-              <article key={project.title} className="group rounded-[2rem] border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:bg-white/[0.07]">
-                <div className="flex aspect-[5/4] items-center justify-center rounded-[1.5rem] border border-white/10 bg-neutral-900 text-center text-white/35">
-                  Future image or video preview
+          <div ref={bestWorkStagger.ref} className="grid gap-6 lg:grid-cols-3">
+            {bestWorkProjects.map((project, i) => (
+              <article
+                key={project.title}
+                className={`reveal-scale group rounded-[2rem] border border-white/10 bg-white/5 p-6 transition-all duration-500 hover:-translate-y-2 hover:bg-white/[0.08] hover:shadow-[0_20px_60px_rgba(0,0,0,0.5),0_0_40px_rgba(255,255,255,0.03)] ${bestWorkStagger.visible ? 'visible' : ''}`}
+                style={bestWorkStagger.delay(i)}
+              >
+                {/* Placeholder image area with shimmer */}
+                <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[1.5rem] border border-white/10 bg-neutral-900">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-white/[0.02]" />
+                  <span className="relative z-10 text-sm text-white/30">Future image or video preview</span>
+                  {/* Animated corner accent */}
+                  <div className="absolute right-0 top-0 h-32 w-32 rounded-bl-[4rem] bg-gradient-to-bl from-emerald-400/5 to-transparent" />
                 </div>
                 <div className="mt-6">
                   <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
-                  <h3 className="mt-4 text-2xl font-semibold">{project.title}</h3>
+                  <h3 className="mt-4 text-2xl font-semibold transition group-hover:text-white">{project.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-white/65">{project.summary}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {project.tools.map(t => (
-                      <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70">{t}</span>
+                      <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70 transition hover:bg-white/[0.12] hover:text-white">{t}</span>
                     ))}
                   </div>
-                  <button className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5">
+                  <button className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]">
                     View Case Study
                   </button>
                 </div>
@@ -214,34 +273,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* All Work */}
+      {/* ── All Work ───────────────────────────────────────────────────── */}
       <section id="all-work" className="px-6 py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
+          <div ref={allWorkHead.ref} className={`reveal mb-10 ${allWorkHead.visible ? 'visible' : ''}`}>
             <p className="text-sm uppercase tracking-[0.25em] text-white/45">All Work</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Projects, Experiments, and Systems</h2>
           </div>
           <div className="mb-6 flex flex-wrap gap-3">
             {['All','Automation','Chatbots','RAG','CRM','Content Systems','SaaS'].map(f => (
-              <button key={f} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/5 hover:text-white">{f}</button>
+              <button key={f} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/5 hover:text-white hover:border-white/20 hover:scale-[1.03]">{f}</button>
             ))}
           </div>
           <div className="mb-6">
             <input
               placeholder="Search work..."
-              className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm outline-none placeholder:text-white/35"
+              className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm outline-none placeholder:text-white/35 transition focus:border-white/20 focus:bg-white/[0.07]"
             />
           </div>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              'Lead Generation Automation System',
-              'Customer Support AI RAG Assistant',
-              'Invoice and CRM Automation Workflow',
-              'Social Media Content Automation',
-              'Email Follow-up Workflow',
-              'Business Process Automation',
-            ].map((title, i) => (
-              <div key={title} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+          <div ref={allWorkStagger.ref} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {allWorkProjects.map((title, i) => (
+              <div
+                key={title}
+                className={`reveal rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.07] hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)] ${allWorkStagger.visible ? 'visible' : ''}`}
+                style={allWorkStagger.delay(i)}
+              >
                 <p className="text-xs uppercase tracking-[0.2em] text-white/40">Project {i + 1}</p>
                 <h3 className="mt-3 text-xl font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-white/65">
@@ -253,17 +309,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* About */}
+      {/* ── About ──────────────────────────────────────────────────────── */}
       <section id="about" className="px-6 py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
+          <div ref={aboutLeft.ref} className={`reveal-left ${aboutLeft.visible ? 'visible' : ''}`}>
             <p className="text-sm uppercase tracking-[0.25em] text-white/45">About</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Building Smart Automation for Real Business Needs</h2>
             <p className="mt-6 max-w-3xl text-base leading-8 text-white/70">
               I am Asia Sen, an AI Agent Developer focused on building practical systems for businesses. I work with AI workflows, n8n, Zapier, chatbots, RAG assistants, APIs, webhooks, CRM workflows, and process automation. My goal is to help businesses reduce manual work, improve response speed, and build smarter operations through automation.
             </p>
           </div>
-          <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
+          <div ref={aboutRight.ref} className={`reveal-right rounded-[2rem] border border-white/10 bg-white/5 p-6 ${aboutRight.visible ? 'visible' : ''}`}>
             <h3 className="text-xl font-semibold">Core Skills</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/70">
               {[
@@ -274,40 +330,37 @@ export default function Home() {
                 'API and Webhook Integrations',
                 'CRM and Lead Automation',
                 'Content and Business Process Automation',
-              ].map(skill => (
-                <li key={skill} className="rounded-xl border border-white/10 px-4 py-3">{skill}</li>
+              ].map((skill, i) => (
+                <li
+                  key={skill}
+                  className="rounded-xl border border-white/10 px-4 py-3 transition hover:bg-white/5 hover:text-white hover:border-white/20"
+                  style={{ transitionDelay: aboutRight.visible ? `${i * 0.06}s` : '0s' }}
+                >{skill}</li>
               ))}
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Services */}
+      {/* ── Services ───────────────────────────────────────────────────── */}
       <section id="services" className="px-6 py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
+          <div ref={servicesHead.ref} className={`reveal mb-10 ${servicesHead.visible ? 'visible' : ''}`}>
             <p className="text-sm uppercase tracking-[0.25em] text-white/45">Services</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-5xl">What I Can Build for You</h2>
           </div>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              'AI Workflow Automation',
-              'n8n Automation',
-              'Zapier Automation',
-              'AI Chatbot Development',
-              'RAG Knowledge Assistant',
-              'Lead Generation Automation',
-              'CRM Automation',
-              'Email Automation',
-              'Content Automation',
-              'Business Process Automation',
-            ].map(service => (
-              <div key={service} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition hover:bg-white/[0.07]">
-                <h3 className="text-xl font-semibold">{service}</h3>
+          <div ref={servicesStagger.ref} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {services.map((service, i) => (
+              <div
+                key={service}
+                className={`reveal-scale group rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition-all hover:-translate-y-1 hover:bg-white/[0.08] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4),0_0_20px_rgba(255,255,255,0.02)] ${servicesStagger.visible ? 'visible' : ''}`}
+                style={servicesStagger.delay(i)}
+              >
+                <h3 className="text-xl font-semibold transition group-hover:text-white">{service}</h3>
                 <p className="mt-3 text-sm leading-6 text-white/65">
                   Professional and scalable solution tailored for business workflow improvement and automation.
                 </p>
-                <a href="#contact" className="mt-5 inline-block text-sm font-medium text-white/80 hover:text-white">
+                <a href="#contact" className="mt-5 inline-block text-sm font-medium text-white/80 transition hover:text-white hover:translate-x-1">
                   Let's Talk →
                 </a>
               </div>
@@ -316,19 +369,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Process */}
+      {/* ── Process ────────────────────────────────────────────────────── */}
       <section className="px-6 py-24">
-        <div className="mx-auto max-w-7xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-8 md:p-12">
+        <div
+          ref={processReveal.ref}
+          className={`reveal mx-auto max-w-7xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-8 md:p-12 ${processReveal.visible ? 'visible' : ''}`}
+        >
           <p className="text-sm uppercase tracking-[0.25em] text-white/45">Process</p>
           <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Simple, Clear, and Built Around Results</h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-4">
+          <div ref={processStagger.ref} className="mt-10 grid gap-5 md:grid-cols-4">
             {[
               ['01','Understand the workflow'],
               ['02','Design the automation'],
               ['03','Build and connect the system'],
               ['04','Refine and scale later'],
-            ].map(([num, step]) => (
-              <div key={num} className="rounded-[1.5rem] border border-white/10 bg-black/20 p-6">
+            ].map(([num, step], i) => (
+              <div
+                key={num}
+                className={`reveal-scale rounded-[1.5rem] border border-white/10 bg-black/20 p-6 transition hover:-translate-y-1 hover:bg-black/30 ${processStagger.visible ? 'visible' : ''}`}
+                style={processStagger.delay(i)}
+              >
                 <p className="text-sm text-white/40">{num}</p>
                 <h3 className="mt-3 text-lg font-semibold">{step}</h3>
               </div>
@@ -337,105 +397,97 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Contact */}
+      {/* ── Contact ────────────────────────────────────────────────────── */}
       <section id="contact" className="px-6 py-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
-          <div>
+          <div ref={contactLeft.ref} className={`reveal-left ${contactLeft.visible ? 'visible' : ''}`}>
             <p className="text-sm uppercase tracking-[0.25em] text-white/45">Contact</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Let's Build Smarter Systems Together</h2>
             <p className="mt-6 max-w-2xl text-base leading-8 text-white/70">
               If you need workflow automation, AI chatbot support, CRM integration, or process improvement, feel free to reach out.
             </p>
-            <a href="mailto:asiagopal420@gmail.com" className="mt-6 inline-block text-lg font-medium text-white/85 hover:text-white">
+            <a href="mailto:asiagopal420@gmail.com" className="mt-6 inline-block text-lg font-medium text-white/85 transition hover:text-white">
               asiagopal420@gmail.com
             </a>
           </div>
-          {formState === 'success' ? (
-            <div className="flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/5 p-10 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl">
-                ✓
-              </div>
-              <h3 className="mt-6 text-2xl font-semibold">Message Sent</h3>
-              <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">
-                Thank you for reaching out. I've received your message and will get back to you within 24 hours.
-              </p>
-              <button
-                onClick={() => setFormState('idle')}
-                className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-              >
-                Send another message
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
-              <div className="grid gap-4 md:grid-cols-2">
-                <input
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  disabled={formState === 'loading'}
-                  className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
-                  placeholder="Name"
-                />
-                <input
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  disabled={formState === 'loading'}
-                  className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
-                  placeholder="Email"
-                />
-              </div>
-              <input
-                name="projectType"
-                value={form.projectType}
-                onChange={handleChange}
-                disabled={formState === 'loading'}
-                className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
-                placeholder="Project Type (e.g. AI Chatbot, CRM Automation)"
-              />
-              <input
-                name="budget"
-                value={form.budget}
-                onChange={handleChange}
-                disabled={formState === 'loading'}
-                className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
-                placeholder="Budget (e.g. $500–$1,000)"
-              />
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                disabled={formState === 'loading'}
-                className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 disabled:opacity-50"
-                placeholder="Tell me about your project"
-              />
-              {formState === 'error' && errorMsg && (
-                <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                  {errorMsg}
+
+          <div ref={contactRight.ref} className={`reveal-right ${contactRight.visible ? 'visible' : ''}`}>
+            {formState === 'success' ? (
+              <div className="flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/5 p-10 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-2xl shadow-[0_0_40px_rgba(16,185,129,0.2)]">
+                  ✓
+                </div>
+                <h3 className="mt-6 text-2xl font-semibold">Message Sent</h3>
+                <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">
+                  Thank you for reaching out. I've received your message and will get back to you within 24 hours.
                 </p>
-              )}
-              <button
-                type="submit"
-                disabled={formState === 'loading'}
-                className="mt-4 w-full rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.01] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
-              >
-                {formState === 'loading' ? 'Sending…' : 'Send Message'}
-              </button>
-            </form>
-          )}
+                <button
+                  onClick={() => setFormState('idle')}
+                  className="mt-8 rounded-2xl border border-white/15 px-6 py-3 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+                >
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <input
+                    name="name" value={form.name} onChange={handleChange}
+                    disabled={formState === 'loading'}
+                    className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
+                    placeholder="Name"
+                  />
+                  <input
+                    name="email" type="email" value={form.email} onChange={handleChange}
+                    disabled={formState === 'loading'}
+                    className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
+                    placeholder="Email"
+                  />
+                </div>
+                <input
+                  name="projectType" value={form.projectType} onChange={handleChange}
+                  disabled={formState === 'loading'}
+                  className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
+                  placeholder="Project Type (e.g. AI Chatbot, CRM Automation)"
+                />
+                <input
+                  name="budget" value={form.budget} onChange={handleChange}
+                  disabled={formState === 'loading'}
+                  className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
+                  placeholder="Budget (e.g. $500–$1,000)"
+                />
+                <textarea
+                  name="message" value={form.message} onChange={handleChange}
+                  disabled={formState === 'loading'}
+                  className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35 transition focus:border-white/25 focus:bg-neutral-800 disabled:opacity-50"
+                  placeholder="Tell me about your project"
+                />
+                {formState === 'error' && errorMsg && (
+                  <p className="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                    {errorMsg}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={formState === 'loading'}
+                  className="mt-4 w-full rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                >
+                  {formState === 'loading' ? 'Sending…' : 'Send Message'}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* ── Footer ─────────────────────────────────────────────────────── */}
       <footer className="border-t border-white/10 px-6 py-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Asia Sen. AI Agent Developer.</p>
           <div className="flex gap-4">
-            <a href="#home" className="hover:text-white">Home</a>
-            <a href="#services" className="hover:text-white">Services</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
+            <a href="#home" className="transition hover:text-white">Home</a>
+            <a href="#services" className="transition hover:text-white">Services</a>
+            <a href="#contact" className="transition hover:text-white">Contact</a>
           </div>
         </div>
       </footer>
