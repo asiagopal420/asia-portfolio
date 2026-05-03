@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import nodemailer from "nodemailer";
+import { ImapFlow } from "imapflow";
 
 const router: IRouter = Router();
 
@@ -29,11 +30,10 @@ router.post("/contact", async (req, res) => {
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail",
-      auth: {
-        user: gmailUser,
-        pass: gmailPass,
-      },
+      auth: { user: gmailUser, pass: gmailPass },
     });
+
+    const messageId = `<portfolio-${Date.now()}-${Math.random().toString(36).slice(2)}@asiasen.portfolio>`;
 
     const htmlBody = `
 <!DOCTYPE html>
@@ -56,56 +56,116 @@ router.post("/contact", async (req, res) => {
   <div class="container">
     <div class="badge">New Inquiry</div>
     <h1>You have a new project inquiry</h1>
-
     <div class="field">
       <div class="label">Name</div>
       <div class="value">${escapeHtml(name)}</div>
     </div>
-
     <div class="field">
       <div class="label">Email</div>
       <div class="value"><a href="mailto:${escapeHtml(email)}" style="color: rgba(255,255,255,0.85); text-decoration: none;">${escapeHtml(email)}</a></div>
     </div>
-
     <div class="field">
       <div class="label">Project Type</div>
       <div class="value">${escapeHtml(projectType)}</div>
     </div>
-
     <div class="field">
       <div class="label">Budget</div>
       <div class="value">${escapeHtml(budget)}</div>
     </div>
-
     <div class="field">
       <div class="label">Project Details</div>
       <div class="value message-value">${escapeHtml(message)}</div>
     </div>
-
-    <div class="footer">
-      Sent via Asia Sen Portfolio · asiasen.dev
-    </div>
+    <div class="footer">Sent via Asia Sen Portfolio · asiasen.dev</div>
   </div>
 </body>
-</html>
-    `.trim();
+</html>`.trim();
 
     await transporter.sendMail({
       from: `"Asia Sen Portfolio" <${gmailUser}>`,
-      to: "asiagopal420@gmail.com",
+      to: gmailUser,
       replyTo: email,
       subject: `New Inquiry from ${name} — ${projectType}`,
+      messageId,
+      headers: {
+        "X-Priority": "1",
+        "Importance": "high",
+        "Priority": "urgent",
+      },
       html: htmlBody,
       text: `New project inquiry\n\nName: ${name}\nEmail: ${email}\nProject Type: ${projectType}\nBudget: ${budget}\n\nMessage:\n${message}`,
     });
 
     req.log.info({ name, email }, "Contact form email sent");
+
+    // Mark as Important via IMAP — fire and forget (don't block the response)
+    markAsImportant({ gmailUser, gmailPass, messageId }).catch(err => {
+      req.log.warn({ err }, "Could not mark email as Important via IMAP");
+    });
+
     res.json({ success: true });
   } catch (err) {
     req.log.error({ err }, "Failed to send contact email");
     res.status(500).json({ error: "Failed to send your message. Please try again." });
   }
 });
+
+async function markAsImportant({
+  gmailUser,
+  gmailPass,
+  messageId,
+}: {
+  gmailUser: string;
+  gmailPass: string;
+  messageId: string;
+}) {
+  const client = new ImapFlow({
+    host: "imap.gmail.com",
+    port: 993,
+    secure: true,
+    auth: { user: gmailUser, pass: gmailPass },
+    logger: false,
+  });
+
+  await client.connect();
+
+  try {
+    // Wait up to 12s for the email to arrive
+    let uid: number | undefined;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const lock = await client.getMailboxLock("INBOX");
+      try {
+        for await (const msg of client.fetch(
+          { since: new Date(Date.now() - 60_000) },
+          { envelope: true, uid: true }
+        )) {
+          if (msg.envelope.messageId === messageId) {
+            uid = msg.uid;
+            break;
+          }
+        }
+      } finally {
+        lock.release();
+      }
+      if (uid) break;
+    }
+
+    if (uid) {
+      const lock = await client.getMailboxLock("INBOX");
+      try {
+        // \Important is Gmail's special flag; also add \Flagged (star)
+        await client.messageFlagsAdd({ uid }, ["\\Flagged"], { uid: true });
+        // Apply Gmail's Important label via keyword
+        await client.messageFlagsAdd({ uid }, ["\\Important"], { uid: true });
+      } finally {
+        lock.release();
+      }
+    }
+  } finally {
+    await client.logout();
+  }
+}
 
 function escapeHtml(str: string): string {
   return str
