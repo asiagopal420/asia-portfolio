@@ -144,6 +144,8 @@ export default function Home() {
   /* ── Carousel state ── */
   const carouselRef = useRef<HTMLDivElement>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const openModal = (project: Project) => setModalProject(project);
   const closeModal = useCallback(() => setModalProject(null), []);
@@ -300,18 +302,25 @@ export default function Home() {
   const prevSlide = () => goTo(slideIndex - 1);
   const nextSlide = () => goTo(slideIndex + 1);
 
-  /* Sync dot to natural scroll position */
+  /* Sync dots + arrow visibility to scroll position */
   useEffect(() => {
     const track = carouselRef.current;
     if (!track) return;
-    const onScroll = () => {
+    const sync = () => {
       const cardWidth = (track.children[0] as HTMLElement)?.offsetWidth ?? 1;
       const gap = 24;
       const idx = Math.round(track.scrollLeft / (cardWidth + gap));
       setSlideIndex(Math.max(0, Math.min(TOTAL - 1, idx)));
+      setCanScrollLeft(track.scrollLeft > 4);
+      setCanScrollRight(track.scrollLeft < track.scrollWidth - track.clientWidth - 4);
     };
-    track.addEventListener('scroll', onScroll, { passive: true });
-    return () => track.removeEventListener('scroll', onScroll);
+    sync(); // run on mount too
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      track.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+    };
   }, [TOTAL]);
 
   const allWorkProjects = [
@@ -437,27 +446,45 @@ export default function Home() {
               <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
               <p className="mt-1 text-xs text-white/35">{slideIndex + 1} of {TOTAL}</p>
             </div>
-            <div className="flex items-center gap-3">
-              {/* Prev / Next arrows */}
-              <button
-                onClick={prevSlide}
-                disabled={slideIndex === 0}
-                aria-label="Previous"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
-              >
-                ←
-              </button>
-              <button
-                onClick={nextSlide}
-                disabled={slideIndex === TOTAL - 1}
-                aria-label="Next"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed"
-              >
-                →
-              </button>
-              <a href="#all-work" className="ml-2 text-sm text-white/70 transition hover:text-white">View all work</a>
-            </div>
+            <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
+
+          {/* Carousel wrapper — arrows float over this */}
+          <div className="relative">
+            {/* Left arrow */}
+            <button
+              onClick={prevSlide}
+              aria-label="Previous"
+              className="absolute -left-5 top-1/2 z-10 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-neutral-900/90 text-white shadow-[0_4px_24px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95"
+              style={{ opacity: canScrollLeft ? 1 : 0, pointerEvents: canScrollLeft ? 'auto' : 'none' }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+
+            {/* Right arrow */}
+            <button
+              onClick={nextSlide}
+              aria-label="Next"
+              className="absolute -right-5 top-1/2 z-10 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-neutral-900/90 text-white shadow-[0_4px_24px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95"
+              style={{ opacity: canScrollRight ? 1 : 0, pointerEvents: canScrollRight ? 'auto' : 'none' }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+
+            {/* Left edge fade hint */}
+            <div
+              className="pointer-events-none absolute left-0 top-0 z-[5] h-full w-16 rounded-l-[2rem] transition-opacity duration-300"
+              style={{ background: 'linear-gradient(to right, rgba(10,10,10,0.7), transparent)', opacity: canScrollLeft ? 1 : 0 }}
+            />
+            {/* Right edge fade hint */}
+            <div
+              className="pointer-events-none absolute right-0 top-0 z-[5] h-full w-16 rounded-r-[2rem] transition-opacity duration-300"
+              style={{ background: 'linear-gradient(to left, rgba(10,10,10,0.7), transparent)', opacity: canScrollRight ? 1 : 0 }}
+            />
 
           {/* Carousel track */}
           <div ref={carouselRef} className="carousel-track">
@@ -496,6 +523,8 @@ export default function Home() {
               </article>
             ))}
           </div>
+
+          </div>{/* end relative wrapper */}
 
           {/* Dot indicators */}
           <div className="mt-8 flex items-center justify-center gap-2">
