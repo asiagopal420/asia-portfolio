@@ -260,6 +260,9 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState('');
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
+  /* ── Mobile menu state ── */
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   /* ── All Work filter + search state ── */
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -576,9 +579,35 @@ export default function Home() {
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <span className="text-lg font-semibold tracking-wide">Asia Sen</span>
+
+          {/* Desktop links */}
           <div className="hidden gap-6 text-sm text-white/80 md:flex">
             {[['Home','home'],['Best Work','best-work'],['All Work','all-work'],['About','about'],['Services','services'],['Contact','contact']].map(([label, id]) => (
               <button key={id} onClick={() => scrollTo(id)} className="transition-colors hover:text-white">{label}</button>
+            ))}
+          </div>
+
+          {/* Hamburger button — mobile only */}
+          <button
+            onClick={() => setMobileMenuOpen(o => !o)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-xl border border-white/10 bg-white/[0.05] md:hidden"
+          >
+            <span className={`block h-[1.5px] w-5 rounded-full bg-white transition-all duration-300 ${mobileMenuOpen ? 'translate-y-[6.5px] rotate-45' : ''}`} />
+            <span className={`block h-[1.5px] w-5 rounded-full bg-white transition-all duration-300 ${mobileMenuOpen ? 'opacity-0' : ''}`} />
+            <span className={`block h-[1.5px] w-5 rounded-full bg-white transition-all duration-300 ${mobileMenuOpen ? '-translate-y-[6.5px] -rotate-45' : ''}`} />
+          </button>
+        </div>
+
+        {/* Mobile dropdown */}
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'}`}>
+          <div className="border-t border-white/[0.07] px-6 py-4 flex flex-col gap-1">
+            {[['Home','home'],['Best Work','best-work'],['All Work','all-work'],['About','about'],['Services','services'],['Contact','contact']].map(([label, id]) => (
+              <button
+                key={id}
+                onClick={() => { scrollTo(id); setMobileMenuOpen(false); }}
+                className="w-full rounded-xl px-4 py-3 text-left text-sm text-white/75 transition hover:bg-white/[0.06] hover:text-white"
+              >{label}</button>
             ))}
           </div>
         </div>
