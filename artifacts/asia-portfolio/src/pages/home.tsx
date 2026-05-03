@@ -1,557 +1,342 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { SiN8N, SiZapier, SiOpenai, SiLangchain, SiPython, SiJavascript } from 'react-icons/si';
-import { Menu, X, BrainCircuit, Workflow, Database, Code2, Github, Linkedin, Twitter, ArrowRight, Mail, TerminalSquare, User, Briefcase, Terminal } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useToast } from '@/hooks/use-toast';
-
-const contactFormSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Invalid email address." }),
-  subject: z.string().min(5, { message: "Subject must be at least 5 characters." }),
-  message: z.string().min(10, { message: "Message must be at least 10 characters." }),
-});
-
 export default function Home() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { toast } = useToast();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const scrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const form = useForm<z.infer<typeof contactFormSchema>>({
-    resolver: zodResolver(contactFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    },
-  });
-
-  function onSubmit(values: z.infer<typeof contactFormSchema>) {
-    toast({
-      title: "Message sent successfully!",
-      description: "I will get back to you within 24 hours.",
-    });
-    form.reset();
-  }
-
-  const navLinks = [
-    { name: 'Home', id: 'home' },
-    { name: 'Best Work', id: 'best-work' },
-    { name: 'All Work', id: 'all-work' },
-    { name: 'Services', id: 'services' },
-    { name: 'About', id: 'about' },
-    { name: 'Contact', id: 'contact' },
-  ];
-
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
+    <div className="min-h-screen bg-neutral-950 text-white">
+
       {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-background/80 backdrop-blur-md border-b border-border/50 py-4' : 'bg-transparent py-6'}`}>
-        <div className="container mx-auto px-6 flex justify-between items-center">
-          <div className="text-2xl font-bold tracking-tighter text-primary cursor-pointer" onClick={() => scrollTo('home')}>
-            Asia Sen
-          </div>
-          
-          {/* Desktop Nav */}
-          <div className="hidden md:flex space-x-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => scrollTo(link.id)}
-                className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-              >
-                {link.name}
-              </button>
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <span className="text-lg font-semibold tracking-wide">Asia Sen</span>
+          <div className="hidden gap-6 text-sm text-white/80 md:flex">
+            {[['Home','home'],['Best Work','best-work'],['All Work','all-work'],['About','about'],['Services','services'],['Contact','contact']].map(([label, id]) => (
+              <button key={id} onClick={() => scrollTo(id)} className="hover:text-white transition-colors">{label}</button>
             ))}
           </div>
-
-          {/* Mobile Menu Toggle */}
-          <button className="md:hidden text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X /> : <Menu />}
-          </button>
         </div>
       </nav>
 
-      {/* Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-sm pt-24 px-6 md:hidden">
-          <div className="flex flex-col space-y-6">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => scrollTo(link.id)}
-                className="text-2xl font-bold text-left text-foreground hover:text-primary transition-colors"
-              >
-                {link.name}
+      {/* Hero */}
+      <section id="home" className="relative overflow-hidden px-6 py-24 md:py-32">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.18),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.12),transparent_25%)]"></div>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
+          <div>
+            <div className="mb-4 inline-flex rounded-full border border-white/15 px-4 py-1 text-xs uppercase tracking-[0.25em] text-white/70">
+              AI Agent Developer
+            </div>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-6xl">
+              I Build AI Automation Systems That Save Time and Grow Businesses
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-white/70 md:text-lg">
+              I help businesses automate workflows using n8n, Zapier, AI agents, chatbots, APIs, webhooks, CRM systems, and smart process automation.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <button onClick={() => scrollTo('best-work')} className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.02]">
+                View Best Work
               </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Hero Section */}
-      <section id="home" className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
-        {/* Background elements */}
-        <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background"></div>
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl opacity-50 animate-pulse"></div>
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Badge variant="outline" className="mb-6 border-primary/50 text-primary bg-primary/10 px-4 py-1 text-xs tracking-wider">
-                AI AGENT DEVELOPER
-              </Badge>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
-                I Build AI Automation Systems That <span className="text-primary">Save Time</span> and <span className="text-primary">Grow Businesses</span>
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-xl leading-relaxed">
-                I help businesses automate workflows using n8n, Zapier, AI agents, chatbots, APIs, webhooks, CRM systems, and smart process automation.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <Button size="lg" className="text-base font-semibold group" onClick={() => scrollTo('best-work')}>
-                  View Best Work <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                <Button size="lg" variant="outline" className="text-base font-semibold border-muted-foreground/30" onClick={() => scrollTo('contact')}>
-                  Contact Me
-                </Button>
-              </div>
-
-              <div>
-                <p className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-widest">I Work With</p>
-                <div className="flex flex-wrap gap-3">
-                  {['n8n', 'Zapier', 'OpenAI', 'LangChain', 'Langflow', 'Vector DB', 'Webhook', 'CRM'].map(tech => (
-                    <Badge key={tech} variant="secondary" className="bg-secondary/50 text-secondary-foreground hover:bg-secondary border border-border/50">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-
-            {/* AI Agent Processing Diagram */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="relative lg:h-[600px] rounded-2xl border border-border/50 bg-card/30 backdrop-blur-sm p-8 flex flex-col justify-center items-center overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:30px_30px]"></div>
-              
-              <div className="relative z-10 w-full max-w-md mx-auto space-y-6">
-                <Card className="bg-background/80 border-primary/30 shadow-[0_0_30px_-10px_rgba(var(--primary),0.3)]">
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm flex items-center gap-2">
-                      <Database className="w-4 h-4 text-primary" /> Input: Collect
-                    </CardTitle>
-                    <CardDescription className="text-xs">APIs • Webhooks</CardDescription>
-                  </CardHeader>
-                </Card>
-
-                <div className="flex justify-center">
-                  <div className="w-px h-8 bg-primary/50"></div>
-                </div>
-
-                <Card className="bg-primary/10 border-primary shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] transform scale-105">
-                  <CardHeader className="p-5">
-                    <CardTitle className="text-base flex items-center gap-2 text-primary">
-                      <BrainCircuit className="w-5 h-5 animate-pulse" /> AI Agent Processing
-                    </CardTitle>
-                    <CardDescription className="text-xs text-primary/80">Analyze • AI • RAG • Logic</CardDescription>
-                  </CardHeader>
-                </Card>
-
-                <div className="flex justify-center">
-                  <div className="w-px h-8 bg-primary/50"></div>
-                </div>
-
-                <Card className="bg-background/80 border-primary/30 shadow-[0_0_30px_-10px_rgba(var(--primary),0.3)]">
-                  <CardHeader className="p-4">
-                    <CardTitle className="text-sm flex items-center gap-2">
-                      <Workflow className="w-4 h-4 text-primary" /> Output: Automate
-                    </CardTitle>
-                    <CardDescription className="text-xs">CRM • Email • Ops</CardDescription>
-                  </CardHeader>
-                </Card>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Bar */}
-      <section className="border-y border-border/50 bg-muted/30">
-        <div className="container mx-auto px-6 py-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-border/50">
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">50+</div>
-              <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Projects Delivered</div>
+              <button onClick={() => scrollTo('contact')} className="rounded-2xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5">
+                Contact Me
+              </button>
             </div>
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">100%</div>
-              <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Client Satisfaction</div>
-            </div>
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">5+ Years</div>
-              <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Experience</div>
-            </div>
-            <div>
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2">24/7</div>
-              <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">AI Systems</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Best Work Section */}
-      <section id="best-work" className="py-24">
-        <div className="container mx-auto px-6">
-          <div className="mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">Best Work</h2>
-            <div className="w-20 h-1 bg-primary rounded-full"></div>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-8">
-            {[
-              {
-                title: "E-Commerce AI Support Agent",
-                desc: "Automated 80% of customer support tickets using AI chatbot with LangChain + n8n. Reduced response time from 4 hours to 30 seconds.",
-                tags: ["LangChain", "n8n", "OpenAI", "CRM"],
-              },
-              {
-                title: "Real Estate Lead Automation",
-                desc: "Built end-to-end lead capture, qualification, and follow-up system using Zapier + AI scoring. 300% increase in qualified leads.",
-                tags: ["Zapier", "OpenAI", "Webhook", "CRM"],
-              },
-              {
-                title: "HR Onboarding Pipeline",
-                desc: "Fully automated employee onboarding with document processing, notifications, and CRM integration.",
-                tags: ["n8n", "LangFlow", "Vector DB", "API"],
-              }
-            ].map((project, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <Card className="h-full flex flex-col bg-card/50 hover:bg-card hover:border-primary/50 transition-all duration-300 overflow-hidden group">
-                  <div className="h-48 bg-muted/50 border-b border-border/50 flex items-center justify-center relative overflow-hidden">
-                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors"></div>
-                    <TerminalSquare className="w-16 h-16 text-muted-foreground/30 group-hover:text-primary/40 transition-colors transform group-hover:scale-110 duration-500" />
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="text-xl group-hover:text-primary transition-colors">{project.title}</CardTitle>
-                    <CardDescription className="text-sm mt-2">{project.desc}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map(tag => (
-                        <Badge key={tag} variant="secondary" className="text-xs bg-secondary/30">{tag}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                  <CardFooter>
-                    <Button variant="ghost" className="w-full justify-between group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-                      View Project <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* All Work Section */}
-      <section id="all-work" className="py-24 bg-muted/20 border-y border-border/50">
-        <div className="container mx-auto px-6">
-          <div className="mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">All Work</h2>
-            <div className="w-20 h-1 bg-primary rounded-full"></div>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { title: "AI Chatbot for SaaS", desc: "24/7 customer support automation", tags: ["OpenAI", "n8n", "API"] },
-              { title: "Inventory Management AI", desc: "Smart stock prediction system", tags: ["Python", "Zapier"] },
-              { title: "Social Media Automation", desc: "Multi-platform content scheduling", tags: ["n8n", "Webhooks"] },
-              { title: "Invoice Processing Bot", desc: "OCR + AI for automated accounting", tags: ["OpenAI", "LangChain"] },
-              { title: "Sales Pipeline AI", desc: "Lead scoring and CRM automation", tags: ["CRM", "Zapier", "AI"] },
-              { title: "Contract Analysis Agent", desc: "Legal document review automation", tags: ["RAG", "Vector DB", "OpenAI"] },
-            ].map((project, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.05 }}
-              >
-                <Card className="bg-background hover:border-primary/40 transition-colors cursor-pointer group">
-                  <CardHeader className="p-5 pb-3">
-                    <CardTitle className="text-lg group-hover:text-primary transition-colors">{project.title}</CardTitle>
-                    <CardDescription className="text-xs">{project.desc}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-5 pt-0">
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      {project.tags.map(tag => (
-                        <Badge key={tag} variant="outline" className="text-[10px] py-0">{tag}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section */}
-      <section id="services" className="py-24 relative">
-        <div className="container mx-auto px-6">
-          <div className="mb-16 text-center">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">Services I Offer</h2>
-            <div className="w-20 h-1 bg-primary rounded-full mx-auto"></div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {[
-              {
-                icon: <BrainCircuit className="w-8 h-8 text-primary" />,
-                title: "AI Agent Development",
-                desc: "Custom AI agents that think, decide, and act autonomously."
-              },
-              {
-                icon: <Workflow className="w-8 h-8 text-primary" />,
-                title: "Workflow Automation",
-                desc: "End-to-end process automation with n8n and Zapier."
-              },
-              {
-                icon: <Database className="w-8 h-8 text-primary" />,
-                title: "CRM Integration",
-                desc: "Seamless CRM systems connected to AI pipelines."
-              },
-              {
-                icon: <Code2 className="w-8 h-8 text-primary" />,
-                title: "API & Webhook Setup",
-                desc: "Connect any app to any app with custom integrations."
-              }
-            ].map((service, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <div className="p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/50 transition-colors flex items-start gap-6 group">
-                  <div className="p-4 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    {service.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold mb-2">{service.title}</h3>
-                    <p className="text-muted-foreground">{service.desc}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="py-24 bg-muted/20 border-y border-border/50">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <div className="mb-8">
-                <h2 className="text-3xl md:text-5xl font-bold mb-4">About Asia Sen</h2>
-                <div className="w-20 h-1 bg-primary rounded-full"></div>
-              </div>
-              <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
-                <p>
-                  I'm an AI automation specialist with 5+ years of experience helping businesses eliminate repetitive work and scale smarter. I work at the intersection of AI and automation — turning complex workflows into elegant, self-running systems.
-                </p>
-                <p>
-                  My clients range from e-commerce stores to SaaS companies, real estate agencies, and HR teams. I specialize in building AI agents, chatbots, and automation pipelines that run 24/7 without human intervention.
-                </p>
-              </div>
-              <div className="flex gap-4 mt-10">
-                <Button size="lg" variant="outline" className="font-semibold border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-                  Download CV
-                </Button>
-                <Button size="lg" className="font-semibold" onClick={() => scrollTo('contact')}>
-                  Let's Talk
-                </Button>
-              </div>
-            </div>
-
-            <div className="bg-card border border-border/50 rounded-2xl p-8">
-              <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-primary" /> Technical Arsenal
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {['n8n', 'Zapier', 'OpenAI', 'LangChain', 'Langflow', 'Vector DB', 'Webhooks', 'CRM Systems', 'APIs', 'Python', 'JavaScript', 'Prompt Engineering'].map(skill => (
-                  <div key={skill} className="flex items-center gap-2 text-sm font-medium">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
-                    {skill}
-                  </div>
+            <div className="mt-12">
+              <p className="mb-4 text-center text-xs uppercase tracking-[0.3em] text-white/50">I Work With</p>
+              <div className="flex flex-wrap items-center justify-center gap-6 rounded-xl border border-white/10 bg-white/5 px-6 py-4 md:justify-start">
+                {['n8n','Zapier','OpenAI','LangChain','Langflow','Vector DB','Webhook','CRM'].map(t => (
+                  <span key={t} className="text-sm text-white/70">{t}</span>
                 ))}
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="py-24 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[100px] opacity-50"></div>
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="max-w-4xl mx-auto bg-card border border-border/50 rounded-3xl overflow-hidden shadow-2xl">
-            <div className="grid md:grid-cols-5">
-              <div className="md:col-span-2 bg-muted/30 p-10 flex flex-col justify-between border-r border-border/50">
-                <div>
-                  <h2 className="text-3xl font-bold mb-2">Let's Build Something</h2>
-                  <p className="text-muted-foreground mb-8">Ready to automate your business with AI? Let's talk.</p>
-                  
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-4 text-sm font-medium">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                        <Mail className="w-4 h-4" />
-                      </div>
-                      asia@aiagent.dev
-                    </div>
-                    <div className="flex items-center gap-4 text-sm font-medium">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                        <User className="w-4 h-4" />
-                      </div>
-                      Remote, Worldwide
-                    </div>
-                    <div className="flex items-center gap-4 text-sm font-medium">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                        <Briefcase className="w-4 h-4" />
-                      </div>
-                      Within 24 hours
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mt-12 flex gap-4">
-                  <a href="#" className="w-10 h-10 rounded-full bg-background border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors">
-                    <Linkedin className="w-4 h-4" />
-                  </a>
-                  <a href="#" className="w-10 h-10 rounded-full bg-background border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors">
-                    <Github className="w-4 h-4" />
-                  </a>
-                  <a href="#" className="w-10 h-10 rounded-full bg-background border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors">
-                    <Twitter className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
+          {/* AI Agent Diagram */}
+          <div className="relative hidden min-h-[420px] md:block">
+            <div className="absolute inset-0 rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl"></div>
 
-              <div className="md:col-span-3 p-10">
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <div className="grid sm:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="John Doe" className="bg-background/50 focus-visible:ring-primary" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input placeholder="john@example.com" className="bg-background/50 focus-visible:ring-primary" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="subject"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Subject</FormLabel>
-                          <FormControl>
-                            <Input placeholder="AI Automation Project" className="bg-background/50 focus-visible:ring-primary" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="message"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Message</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="Tell me about your business and what you want to automate..." className="min-h-[120px] bg-background/50 focus-visible:ring-primary" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button type="submit" className="w-full h-12 text-base font-semibold">
-                      Send Message
-                    </Button>
-                  </form>
-                </Form>
+            {/* Input box */}
+            <div className="absolute left-10 top-12 flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-400/20 bg-cyan-400/10 text-sm font-semibold text-cyan-300 shadow-[0_0_40px_rgba(34,211,238,0.12)] animate-pulse">
+              Input
+            </div>
+
+            {/* Output box */}
+            <div className="absolute right-10 top-12 flex h-20 w-20 items-center justify-center rounded-3xl border border-violet-400/20 bg-violet-400/10 text-sm font-semibold text-violet-300 shadow-[0_0_40px_rgba(167,139,250,0.12)] animate-pulse">
+              Output
+            </div>
+
+            {/* Center circle */}
+            <div className="absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-center shadow-[0_0_60px_rgba(16,185,129,0.18)]">
+              <div>
+                <p className="text-xs uppercase tracking-[0.25em] text-emerald-300/70">AI AGENT</p>
+                <p className="mt-2 text-lg font-semibold text-white">Processing</p>
               </div>
             </div>
+
+            {/* Left line (Input → Center) */}
+            <div className="absolute left-[110px] top-[88px] h-px w-[calc(50%-128px)] overflow-hidden bg-white/10">
+              <div className="h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+            </div>
+
+            {/* Right line (Center → Output) */}
+            <div className="absolute right-[110px] top-[88px] h-px w-[calc(50%-128px)] overflow-hidden bg-white/10">
+              <div className="ml-auto h-full w-24 animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-violet-300 to-transparent"></div>
+            </div>
+
+            {/* Vertical line (Center → Bottom cards) */}
+            <div className="absolute left-1/2 top-[110px] h-[calc(50%-38px)] w-px -translate-x-1/2 overflow-hidden bg-white/10">
+              <div className="h-20 w-full animate-[pulse_2s_ease-in-out_infinite] bg-gradient-to-b from-transparent via-emerald-300 to-transparent"></div>
+            </div>
+
+            {/* Bottom 3 cards */}
+            <div className="absolute bottom-12 left-10 right-10 grid grid-cols-3 gap-4">
+              {[['Collect','APIs • Webhooks'],['Analyze','AI • RAG • Logic'],['Automate','CRM • Email • Ops']].map(([title, sub]) => (
+                <div key={title} className="rounded-2xl border border-white/10 bg-black/20 p-4 backdrop-blur-sm">
+                  <div className="text-sm font-semibold text-white">{title}</div>
+                  <div className="mt-1 text-xs text-white/55">{sub}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Radial glow overlay */}
+            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.06),transparent_30%)]"></div>
           </div>
         </div>
       </section>
 
+      {/* Feature bar */}
+      <section className="px-6 py-10">
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-4">
+          {[
+            ['AI Automation','Smart workflows for modern businesses'],
+            ['Client-Focused','Built to solve real business problems'],
+            ['Future-Ready','Easy to expand with case studies and demos'],
+            ['Premium Design','Modern visual style with scalable structure'],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-white/65">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Best Work */}
+      <section id="best-work" className="px-6 py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <div>
+              <p className="text-sm uppercase tracking-[0.25em] text-white/45">Best Work</p>
+            </div>
+            <a href="#all-work" className="text-sm text-white/70 hover:text-white">View all work</a>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-3">
+            {[
+              {
+                title: 'Lead Generation Automation System',
+                category: 'Automation',
+                summary: 'An automation workflow designed to capture leads, qualify them, and route them into a CRM with follow-up steps.',
+                tools: ['n8n','Zapier','OpenAI','Webhook','CRM'],
+              },
+              {
+                title: 'Customer Support AI RAG Assistant',
+                category: 'RAG / Chatbot',
+                summary: 'A knowledge-based AI assistant concept for answering customer questions using company documents and smart retrieval.',
+                tools: ['OpenAI','RAG','Langflow','Vector DB','API'],
+              },
+              {
+                title: 'Invoice and CRM Automation Workflow',
+                category: 'CRM',
+                summary: 'A workflow concept for handling invoices, updating CRM records, and triggering business notifications automatically.',
+                tools: ['n8n','CRM','Email','Webhook','Automation'],
+              },
+            ].map(project => (
+              <article key={project.title} className="group rounded-[2rem] border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:bg-white/[0.07]">
+                <div className="flex aspect-[5/4] items-center justify-center rounded-[1.5rem] border border-white/10 bg-neutral-900 text-center text-white/35">
+                  Future image or video preview
+                </div>
+                <div className="mt-6">
+                  <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-white/55">{project.category}</span>
+                  <h3 className="mt-4 text-2xl font-semibold">{project.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-white/65">{project.summary}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {project.tools.map(t => (
+                      <span key={t} className="rounded-full bg-white/[0.08] px-3 py-1 text-xs text-white/70">{t}</span>
+                    ))}
+                  </div>
+                  <button className="mt-6 rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5">
+                    View Case Study
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* All Work */}
+      <section id="all-work" className="px-6 py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10">
+            <p className="text-sm uppercase tracking-[0.25em] text-white/45">All Work</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Projects, Experiments, and Systems</h2>
+          </div>
+          <div className="mb-6 flex flex-wrap gap-3">
+            {['All','Automation','Chatbots','RAG','CRM','Content Systems','SaaS'].map(f => (
+              <button key={f} className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:bg-white/5 hover:text-white">{f}</button>
+            ))}
+          </div>
+          <div className="mb-6">
+            <input
+              placeholder="Search work..."
+              className="w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm outline-none placeholder:text-white/35"
+            />
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              'Lead Generation Automation System',
+              'Customer Support AI RAG Assistant',
+              'Invoice and CRM Automation Workflow',
+              'Social Media Content Automation',
+              'Email Follow-up Workflow',
+              'Business Process Automation',
+            ].map((title, i) => (
+              <div key={title} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+                <p className="text-xs uppercase tracking-[0.2em] text-white/40">Project {i + 1}</p>
+                <h3 className="mt-3 text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-white/65">
+                  Editable project card ready for future screenshots, metrics, videos, and case study links.
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section id="about" className="px-6 py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <p className="text-sm uppercase tracking-[0.25em] text-white/45">About</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Building Smart Automation for Real Business Needs</h2>
+            <p className="mt-6 max-w-3xl text-base leading-8 text-white/70">
+              I am Asia Sen, an AI Agent Developer focused on building practical systems for businesses. I work with AI workflows, n8n, Zapier, chatbots, RAG assistants, APIs, webhooks, CRM workflows, and process automation. My goal is to help businesses reduce manual work, improve response speed, and build smarter operations through automation.
+            </p>
+          </div>
+          <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
+            <h3 className="text-xl font-semibold">Core Skills</h3>
+            <ul className="mt-4 space-y-3 text-sm text-white/70">
+              {[
+                'AI Automation',
+                'n8n and Zapier Workflows',
+                'AI Chatbots',
+                'RAG Assistants',
+                'API and Webhook Integrations',
+                'CRM and Lead Automation',
+                'Content and Business Process Automation',
+              ].map(skill => (
+                <li key={skill} className="rounded-xl border border-white/10 px-4 py-3">{skill}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Services */}
+      <section id="services" className="px-6 py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10">
+            <p className="text-sm uppercase tracking-[0.25em] text-white/45">Services</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-5xl">What I Can Build for You</h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              'AI Workflow Automation',
+              'n8n Automation',
+              'Zapier Automation',
+              'AI Chatbot Development',
+              'RAG Knowledge Assistant',
+              'Lead Generation Automation',
+              'CRM Automation',
+              'Email Automation',
+              'Content Automation',
+              'Business Process Automation',
+            ].map(service => (
+              <div key={service} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 transition hover:bg-white/[0.07]">
+                <h3 className="text-xl font-semibold">{service}</h3>
+                <p className="mt-3 text-sm leading-6 text-white/65">
+                  Professional and scalable solution tailored for business workflow improvement and automation.
+                </p>
+                <a href="#contact" className="mt-5 inline-block text-sm font-medium text-white/80 hover:text-white">
+                  Let's Talk →
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Process */}
+      <section className="px-6 py-24">
+        <div className="mx-auto max-w-7xl rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-8 md:p-12">
+          <p className="text-sm uppercase tracking-[0.25em] text-white/45">Process</p>
+          <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Simple, Clear, and Built Around Results</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-4">
+            {[
+              ['01','Understand the workflow'],
+              ['02','Design the automation'],
+              ['03','Build and connect the system'],
+              ['04','Refine and scale later'],
+            ].map(([num, step]) => (
+              <div key={num} className="rounded-[1.5rem] border border-white/10 bg-black/20 p-6">
+                <p className="text-sm text-white/40">{num}</p>
+                <h3 className="mt-3 text-lg font-semibold">{step}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="px-6 py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
+          <div>
+            <p className="text-sm uppercase tracking-[0.25em] text-white/45">Contact</p>
+            <h2 className="mt-3 text-3xl font-semibold md:text-5xl">Let's Build Smarter Systems Together</h2>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-white/70">
+              If you need workflow automation, AI chatbot support, CRM integration, or process improvement, feel free to reach out.
+            </p>
+            <a href="mailto:asiagopal420@gmail.com" className="mt-6 inline-block text-lg font-medium text-white/85 hover:text-white">
+              asiagopal420@gmail.com
+            </a>
+          </div>
+          <form className="rounded-[2rem] border border-white/10 bg-white/5 p-6">
+            <div className="grid gap-4 md:grid-cols-2">
+              <input className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Name" />
+              <input className="rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Email" />
+            </div>
+            <input className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Project Type" />
+            <input className="mt-4 w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Budget" />
+            <textarea className="mt-4 min-h-[150px] w-full rounded-2xl border border-white/10 bg-neutral-900 px-4 py-3 text-sm outline-none placeholder:text-white/35" placeholder="Tell me about your project" />
+            <button type="submit" className="mt-4 rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:scale-[1.01]">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="py-8 text-center text-muted-foreground border-t border-border/50 text-sm">
-        <p>© {new Date().getFullYear()} Asia Sen. All rights reserved.</p>
+      <footer className="border-t border-white/10 px-6 py-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
+          <p>© 2026 Asia Sen. AI Agent Developer.</p>
+          <div className="flex gap-4">
+            <a href="#home" className="hover:text-white">Home</a>
+            <a href="#services" className="hover:text-white">Services</a>
+            <a href="#contact" className="hover:text-white">Contact</a>
+          </div>
+        </div>
       </footer>
+
     </div>
   );
 }
