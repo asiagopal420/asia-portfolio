@@ -655,56 +655,59 @@ export default function Home() {
             <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
 
-          {/* 3D stage — outgoing + incoming cards overlap here */}
-          <div className="relative" style={{ perspective: '1100px', perspectiveOrigin: '50% 35%' }}>
-            {/* Outgoing card — gets thrown into depth */}
-            {animDir !== 'idle' && (
-              <div
-                className={`absolute inset-0 z-10 ${animDir === 'next' ? 'card-throw-left' : 'card-throw-right'}`}
-                style={{ pointerEvents: 'none' }}
-              >
-                <BestWorkCard project={bestWorkProjects[slideIndex]} idx={slideIndex} onOpen={openModal} />
-              </div>
-            )}
-            {/* Incoming / resting card — arrives from depth */}
-            <div className={`relative z-20 ${animDir === 'next' ? 'card-come-right' : animDir === 'prev' ? 'card-come-left' : ''}`}>
-              <BestWorkCard
-                project={bestWorkProjects[nextIdx !== null ? nextIdx : slideIndex]}
-                idx={nextIdx !== null ? nextIdx : slideIndex}
-                onOpen={openModal}
-              />
-            </div>
-          </div>
+          {/* 3D stage with side arrows */}
+          <div className="flex items-center gap-4">
+            {/* Left arrow */}
+            <button
+              onClick={prevSlide}
+              disabled={slideIndex === 0 || animDir !== 'idle'}
+              aria-label="Previous"
+              className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
 
-          {/* Nav controls — stable, below the 3D stage */}
-          <div className="mt-6 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={prevSlide}
-                disabled={slideIndex === 0 || animDir !== 'idle'}
-                aria-label="Previous"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
-              >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-              <button
-                onClick={nextSlide}
-                disabled={slideIndex === TOTAL - 1 || animDir !== 'idle'}
-                aria-label="Next"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
-              >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-              <div className="relative ml-1 h-[3px] w-28 overflow-hidden rounded-full bg-white/10">
+            {/* Card stage */}
+            <div className="relative flex-1" style={{ perspective: '1100px', perspectiveOrigin: '50% 35%' }}>
+              {animDir !== 'idle' && (
                 <div
-                  className="absolute left-0 top-0 h-full rounded-full bg-white/65 transition-all duration-500"
-                  style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
+                  className={`absolute inset-0 z-10 ${animDir === 'next' ? 'card-throw-left' : 'card-throw-right'}`}
+                  style={{ pointerEvents: 'none' }}
+                >
+                  <BestWorkCard project={bestWorkProjects[slideIndex]} idx={slideIndex} onOpen={openModal} />
+                </div>
+              )}
+              <div className={`relative z-20 ${animDir === 'next' ? 'card-come-right' : animDir === 'prev' ? 'card-come-left' : ''}`}>
+                <BestWorkCard
+                  project={bestWorkProjects[nextIdx !== null ? nextIdx : slideIndex]}
+                  idx={nextIdx !== null ? nextIdx : slideIndex}
+                  onOpen={openModal}
                 />
               </div>
+            </div>
+
+            {/* Right arrow */}
+            <button
+              onClick={nextSlide}
+              disabled={slideIndex === TOTAL - 1 || animDir !== 'idle'}
+              aria-label="Next"
+              className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          {/* Progress + View Details — below the stage */}
+          <div className="mt-5 flex items-center justify-between gap-4">
+            <div className="relative h-[3px] w-36 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="absolute left-0 top-0 h-full rounded-full bg-white/65 transition-all duration-500"
+                style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
+              />
             </div>
             <button
               onClick={() => openModal(bestWorkProjects[slideIndex])}
