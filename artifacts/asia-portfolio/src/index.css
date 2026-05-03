@@ -81,30 +81,25 @@
 .modal-panel { animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .modal-panel.closing { animation: modalOut 0.22s cubic-bezier(0.4, 0, 1, 1) both; }
 
-/* ── Best Work page-flip ─────────────────────────────── */
-.flip-card {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+/* ── Best Work 3D throw ───────────────────────────────── */
+@keyframes throwIntoDepthLeft {
+  0%   { transform: perspective(1100px) rotateY(0deg)   rotateX(0deg)  translateZ(0px)    scale(1);    opacity: 1;   filter: brightness(1); }
+  100% { transform: perspective(1100px) rotateY(-38deg) rotateX(4deg)  translateZ(-480px) scale(0.6);  opacity: 0;   filter: brightness(0.25); }
+}
+@keyframes arriveFromDepthRight {
+  0%   { transform: perspective(1100px) rotateY(38deg)  rotateX(-4deg) translateZ(-480px) scale(0.6);  opacity: 0;   filter: brightness(0.25); }
+  100% { transform: perspective(1100px) rotateY(0deg)   rotateX(0deg)  translateZ(0px)    scale(1);    opacity: 1;   filter: brightness(1); }
+}
+@keyframes throwIntoDepthRight {
+  0%   { transform: perspective(1100px) rotateY(0deg)   rotateX(0deg)  translateZ(0px)    scale(1);    opacity: 1;   filter: brightness(1); }
+  100% { transform: perspective(1100px) rotateY(38deg)  rotateX(4deg)  translateZ(-480px) scale(0.6);  opacity: 0;   filter: brightness(0.25); }
+}
+@keyframes arriveFromDepthLeft {
+  0%   { transform: perspective(1100px) rotateY(-38deg) rotateX(-4deg) translateZ(-480px) scale(0.6);  opacity: 0;   filter: brightness(0.25); }
+  100% { transform: perspective(1100px) rotateY(0deg)   rotateX(0deg)  translateZ(0px)    scale(1);    opacity: 1;   filter: brightness(1); }
 }
 
-@keyframes flipOutLeft {
-  from { transform: perspective(1400px) rotateY(0deg) scale(1);   opacity: 1; }
-  to   { transform: perspective(1400px) rotateY(-82deg) scale(0.96); opacity: 0; }
-}
-@keyframes flipInRight {
-  from { transform: perspective(1400px) rotateY(82deg) scale(0.96); opacity: 0; }
-  to   { transform: perspective(1400px) rotateY(0deg) scale(1);   opacity: 1; }
-}
-@keyframes flipOutRight {
-  from { transform: perspective(1400px) rotateY(0deg) scale(1);   opacity: 1; }
-  to   { transform: perspective(1400px) rotateY(82deg) scale(0.96);  opacity: 0; }
-}
-@keyframes flipInLeft {
-  from { transform: perspective(1400px) rotateY(-82deg) scale(0.96); opacity: 0; }
-  to   { transform: perspective(1400px) rotateY(0deg) scale(1);   opacity: 1; }
-}
-
-.flip-out-left  { animation: flipOutLeft  0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
-.flip-in-right  { animation: flipInRight  0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.flip-out-right { animation: flipOutRight 0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
-.flip-in-left   { animation: flipInLeft   0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.card-throw-left   { animation: throwIntoDepthLeft   0.52s cubic-bezier(0.55, 0, 0.7, 1)    forwards; }
+.card-throw-right  { animation: throwIntoDepthRight  0.52s cubic-bezier(0.55, 0, 0.7, 1)    forwards; }
+.card-come-right   { animation: arriveFromDepthRight 0.58s cubic-bezier(0.16, 1, 0.3, 1)    forwards; }
+.card-come-left    { animation: arriveFromDepthLeft  0.58s cubic-bezier(0.16, 1, 0.3, 1)    forwards; }

@@ -46,6 +46,51 @@ function useStagger(_count: number, threshold = 0.1) {
   return { ref, visible, delay };
 }
 
+/* ── Best Work Card ──────────────────────────────────────────────────────── */
+function BestWorkCard({ project, idx, onOpen }: { project: Project; idx: number; onOpen: (p: Project) => void }) {
+  return (
+    <div className="grid overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-[0_40px_100px_rgba(0,0,0,0.55)] lg:grid-cols-2">
+      {/* Left — visual */}
+      <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-neutral-900 lg:min-h-[480px]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.22),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.15),transparent_38%)]" />
+        <div className="absolute right-0 top-0 h-56 w-56 rounded-bl-[5rem] bg-gradient-to-bl from-emerald-400/[0.14] to-transparent" />
+        <div className="absolute bottom-0 left-0 h-40 w-40 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.1] to-transparent" />
+        <div className="absolute left-5 top-3 select-none text-[100px] font-black leading-none tracking-tighter text-white/[0.04]">
+          {String(idx + 1).padStart(2, '0')}
+        </div>
+        <span className="relative z-10 text-sm text-white/20">Future image or video preview</span>
+        <div
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/30 hover:opacity-100"
+          onClick={() => onOpen(project)}
+        >
+          <span className="rounded-full border border-white/25 bg-white/12 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
+        </div>
+      </div>
+      {/* Right — info */}
+      <div className="flex flex-col justify-center p-8 lg:p-12">
+        <span className="inline-flex w-fit rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/55">
+          {project.category}
+        </span>
+        <h3 className="mt-5 text-2xl font-semibold leading-snug md:text-3xl">{project.title}</h3>
+        <p className="mt-4 text-sm leading-7 text-white/60">{project.summary}</p>
+        <ul className="mt-6 space-y-2">
+          {project.highlights.map(h => (
+            <li key={h} className="flex items-start gap-3 text-sm text-white/65">
+              <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/[0.12] text-[9px] text-emerald-300">✓</span>
+              {h}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {project.tools.map(t => (
+            <span key={t} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-white/65 transition hover:bg-white/[0.13] hover:text-white">{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── Project Modal ───────────────────────────────────────────────────────── */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const [closing, setClosing] = useState(false);
@@ -141,11 +186,10 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState('');
   const [modalProject, setModalProject] = useState<Project | null>(null);
 
-  /* ── Flip carousel state ── */
+  /* ── 3D carousel state ── */
   const [slideIndex, setSlideIndex] = useState(0);
-  const [displayIdx, setDisplayIdx] = useState(0);
-  const [animClass, setAnimClass] = useState('');
-  const [flipping, setFlipping] = useState(false);
+  const [nextIdx, setNextIdx] = useState<number | null>(null);
+  const [animDir, setAnimDir] = useState<'idle' | 'next' | 'prev'>('idle');
 
   const openModal = (project: Project) => setModalProject(project);
   const closeModal = useCallback(() => setModalProject(null), []);
@@ -370,24 +414,20 @@ export default function Home() {
 
   const TOTAL = bestWorkProjects.length;
 
-  /* Carousel navigation — book page-flip */
+  /* Carousel navigation — 3D depth throw */
   const goTo = useCallback((idx: number) => {
-    if (flipping) return;
+    if (animDir !== 'idle') return;
     const clamped = Math.max(0, Math.min(TOTAL - 1, idx));
-    if (clamped === displayIdx) return;
-    const dir = clamped > displayIdx ? 'left' : 'right';
-    setFlipping(true);
-    setAnimClass(dir === 'left' ? 'flip-out-left' : 'flip-out-right');
+    if (clamped === slideIndex) return;
+    const dir = clamped > slideIndex ? 'next' : 'prev';
+    setNextIdx(clamped);
+    setAnimDir(dir);
     setTimeout(() => {
-      setDisplayIdx(clamped);
       setSlideIndex(clamped);
-      setAnimClass(dir === 'left' ? 'flip-in-right' : 'flip-in-left');
-    }, 310);
-    setTimeout(() => {
-      setAnimClass('');
-      setFlipping(false);
-    }, 660);
-  }, [flipping, displayIdx, TOTAL]);
+      setNextIdx(null);
+      setAnimDir('idle');
+    }, 600);
+  }, [animDir, slideIndex, TOTAL]);
 
   const prevSlide = () => goTo(slideIndex - 1);
   const nextSlide = () => goTo(slideIndex + 1);
@@ -513,7 +553,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Best Work (Page Flip) ── */}
+      {/* ── Best Work (3D Depth) ── */}
       <section id="best-work" className="px-6 py-24">
         <div ref={bestWorkReveal.ref} className={`reveal mx-auto max-w-7xl ${bestWorkReveal.visible ? 'visible' : ''}`}>
 
@@ -526,99 +566,64 @@ export default function Home() {
             <a href="#all-work" className="text-sm text-white/70 transition hover:text-white">View all work</a>
           </div>
 
-          {/* Flip stage */}
-          <div style={{ perspective: '1400px' }}>
-            <div className={`flip-card overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-[0_30px_80px_rgba(0,0,0,0.4)] lg:grid lg:grid-cols-2 ${animClass}`}>
-
-              {/* Left — visual panel */}
-              <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-neutral-900 lg:min-h-[480px]">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.2),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.13),transparent_38%)]" />
-                <div className="absolute right-0 top-0 h-52 w-52 rounded-bl-[5rem] bg-gradient-to-bl from-emerald-400/[0.12] to-transparent" />
-                <div className="absolute bottom-0 left-0 h-36 w-36 rounded-tr-[3rem] bg-gradient-to-tr from-indigo-400/[0.09] to-transparent" />
-                {/* Large background number */}
-                <div className="absolute left-6 top-4 select-none text-[96px] font-bold leading-none text-white/[0.035]">
-                  {String(displayIdx + 1).padStart(2, '0')}
-                </div>
-                <span className="relative z-10 text-sm text-white/20">Future image or video preview</span>
-                {/* Hover overlay */}
-                <div
-                  className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 opacity-0 transition-all duration-300 hover:bg-black/25 hover:opacity-100"
-                  onClick={() => openModal(bestWorkProjects[displayIdx])}
-                >
-                  <span className="rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white backdrop-blur-sm">View Details</span>
-                </div>
+          {/* 3D stage — outgoing + incoming cards overlap here */}
+          <div className="relative" style={{ perspective: '1100px', perspectiveOrigin: '50% 35%' }}>
+            {/* Outgoing card — gets thrown into depth */}
+            {animDir !== 'idle' && (
+              <div
+                className={`absolute inset-0 z-10 ${animDir === 'next' ? 'card-throw-left' : 'card-throw-right'}`}
+                style={{ pointerEvents: 'none' }}
+              >
+                <BestWorkCard project={bestWorkProjects[slideIndex]} idx={slideIndex} onOpen={openModal} />
               </div>
-
-              {/* Right — info panel */}
-              <div className="flex flex-col justify-center p-8 md:p-10 lg:p-12">
-                <span className="inline-flex w-fit rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-white/55">
-                  {bestWorkProjects[displayIdx].category}
-                </span>
-                <h3 className="mt-5 text-2xl font-semibold leading-snug md:text-3xl lg:text-[2rem]">
-                  {bestWorkProjects[displayIdx].title}
-                </h3>
-                <p className="mt-4 text-sm leading-7 text-white/60">
-                  {bestWorkProjects[displayIdx].summary}
-                </p>
-
-                {/* Highlights */}
-                <ul className="mt-6 space-y-2">
-                  {bestWorkProjects[displayIdx].highlights.map(h => (
-                    <li key={h} className="flex items-start gap-3 text-sm text-white/65">
-                      <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/[0.12] text-[9px] text-emerald-300">✓</span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Tools */}
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {bestWorkProjects[displayIdx].tools.map(t => (
-                    <span key={t} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-white/65 transition hover:bg-white/[0.12] hover:text-white">{t}</span>
-                  ))}
-                </div>
-
-                {/* Nav row */}
-                <div className="mt-8 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={prevSlide}
-                      disabled={slideIndex === 0 || flipping}
-                      aria-label="Previous"
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                        <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </button>
-                    <button
-                      onClick={nextSlide}
-                      disabled={slideIndex === TOTAL - 1 || flipping}
-                      aria-label="Next"
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                        <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </button>
-                    {/* Progress bar */}
-                    <div className="relative ml-1 h-[3px] w-24 overflow-hidden rounded-full bg-white/10">
-                      <div
-                        className="absolute left-0 top-0 h-full rounded-full bg-white/65 transition-all duration-500"
-                        style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => openModal(bestWorkProjects[displayIdx])}
-                    className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    View Case Study
-                  </button>
-                </div>
-              </div>
-
+            )}
+            {/* Incoming / resting card — arrives from depth */}
+            <div className={`relative z-20 ${animDir === 'next' ? 'card-come-right' : animDir === 'prev' ? 'card-come-left' : ''}`}>
+              <BestWorkCard
+                project={bestWorkProjects[nextIdx !== null ? nextIdx : slideIndex]}
+                idx={nextIdx !== null ? nextIdx : slideIndex}
+                onOpen={openModal}
+              />
             </div>
+          </div>
+
+          {/* Nav controls — stable, below the 3D stage */}
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={prevSlide}
+                disabled={slideIndex === 0 || animDir !== 'idle'}
+                aria-label="Previous"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <button
+                onClick={nextSlide}
+                disabled={slideIndex === TOTAL - 1 || animDir !== 'idle'}
+                aria-label="Next"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white transition hover:bg-white/10 hover:border-white/30 hover:scale-110 active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:scale-100"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              <div className="relative ml-1 h-[3px] w-28 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="absolute left-0 top-0 h-full rounded-full bg-white/65 transition-all duration-500"
+                  style={{ width: `${((slideIndex + 1) / TOTAL) * 100}%` }}
+                />
+              </div>
+            </div>
+            <button
+              onClick={() => openModal(bestWorkProjects[slideIndex])}
+              disabled={animDir !== 'idle'}
+              className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium transition hover:bg-white/5 hover:border-white/25 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+            >
+              View Case Study
+            </button>
           </div>
 
         </div>
